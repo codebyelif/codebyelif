@@ -17,7 +17,7 @@ Türkiye’den Almanya’ya öğrenim ya da iş için taşınanlara, resmî işl
 ### [Lost Sock Club](projeler/lost-sock-club/) *(fikir aşamasında)*
 Rakun Rocco'nun çamaşırhanesinde çorapları eşleştirip ipe astığın, ödüllü reklamla para kazanan rahatlatıcı bir bulmaca oyunu.
 
-📐 [Tasarım dokümanı](projeler/lost-sock-club/tasarim.md)
+🎮 [Oynanabilir demo](projeler/lost-sock-club/demo.html) · 📐 [Tasarım dokümanı](projeler/lost-sock-club/tasarim.md) · 💡 [Yedek oyun fikirleri](projeler/oyun-fikirleri.md)
 
 <!--
 **codebyelif/codebyelif** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.

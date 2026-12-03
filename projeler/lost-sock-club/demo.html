@@ -1,0 +1,247 @@
+<title>Lost Sock Club</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: cozy casual game
+   IDEA a laundromat wall: mint tiles, a wooden peg line, wicker baskets
+   PICTURE the live board: sagging clothesline with pegs above sock piles
+   COLOUR soap-mint tiles, walnut rope, wicker, tomato accent, sun yellow
+   TYPE Baloo 2 + Nunito
+   LAYOUT one screen: header, Rocco hint, line, baskets, booster bar */
+:root{color-scheme:light dark;--wall:light-dark(#c4ece2,#0f2c2a);--tile:light-dark(#b0e1d4,#173b38);--ink:light-dark(#1d2b31,#e8f5f1);--soft:light-dark(#3f5c66,#a9c9c2);--card:light-dark(#fffdf6,#1c3d3a);--rope:light-dark(#8a5a2b,#d9a66b);--wick:light-dark(#d9a35b,#b98543);--wick2:light-dark(#b47c3a,#8d6230);--acc:#ff5a4e;--sun:#ffc531;--sh:light-dark(rgba(20,70,60,.2),rgba(0,0,0,.45))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;min-height:100%;background-color:var(--wall);background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:48px 48px;color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:560px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;gap:12px;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:800 clamp(24px,6.5vw,32px)/1.05 'Baloo 2',sans-serif;letter-spacing:-.02em;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:800 15px Nunito,sans-serif;box-shadow:0 3px 0 var(--sh);white-space:nowrap;min-height:38px;display:inline-flex;align-items:center}
+button.chip{cursor:pointer}
+#lv{margin-right:auto}
+.hint{margin:0;background:var(--card);border-radius:16px;padding:10px 14px;color:var(--soft);box-shadow:0 3px 0 var(--sh);min-height:46px}
+.hint.flash{color:var(--acc)}
+.lw{position:relative;padding:0 8px;margin-top:4px}
+.lw::before,.lw::after{content:'';position:absolute;top:0;width:10px;height:30px;border-radius:4px;background:var(--rope)}
+.lw::before{left:-2px}.lw::after{right:-2px}
+.rope{position:absolute;left:0;top:0;width:100%;height:30px;overflow:visible}
+.rope path{fill:none;stroke:var(--rope);stroke-width:3;vector-effect:non-scaling-stroke}
+.slots{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;min-height:clamp(96px,26vw,140px)}
+.slot{display:flex;flex-direction:column;align-items:center}
+.peg{width:9px;height:18px;border-radius:3px;background:linear-gradient(90deg,#e0a868,#a9692e);position:relative;z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.slot.empty .peg{opacity:.45}
+.sock{position:relative;width:100%;max-width:64px;margin-top:-7px}
+.sock svg{display:block;width:100%;height:auto}
+.slot .sock svg{transform-origin:50% 0;animation:sway 3s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.sock b{position:absolute;right:-6px;bottom:8px;background:#2f7fd6;color:#fff;font-size:12px;border-radius:9px;padding:0 5px}
+.in{animation:hang .3s cubic-bezier(.3,1.5,.5,1)}
+.pop{animation:pop .3s ease-in forwards}
+.fl{position:absolute;top:40%;font:800 20px 'Baloo 2',sans-serif;color:var(--acc);pointer-events:none;animation:up .8s forwards;z-index:3;white-space:nowrap}
+.piles{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-content:center;align-items:end;justify-items:center;padding-top:22px}
+.col{width:100%;max-width:80px;display:flex;flex-direction:column;align-items:center}
+.pile{position:relative;width:100%;aspect-ratio:60/84}
+.peek{position:absolute;inset:0;transform:translate(-14%,-17%) rotate(-12deg) scale(.86);opacity:.55;filter:saturate(.6)}
+.pile button{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .12s}
+.pile button:active{transform:scale(.9)}
+.pile button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
+.basket{width:112%;height:32px;margin-top:-10px;border-radius:6px 6px 16px 16px;background:repeating-linear-gradient(90deg,var(--wick) 0 6px,var(--wick2) 6px 8px);display:grid;place-items:center;font:800 15px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);box-shadow:0 4px 0 var(--sh)}
+.flip svg{animation:flip .35s}
+.shake{animation:shk .5s}
+.boost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bb{position:relative;min-height:62px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:800 14px Nunito,sans-serif;box-shadow:0 4px 0 var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.bb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+.bb i{font-style:normal;font-size:22px}
+.bb em{position:absolute;top:-7px;right:-4px;font-style:normal;background:var(--acc);color:#fff;border-radius:10px;font-size:13px;padding:1px 8px}
+.note{text-align:center;font-size:13px;color:var(--soft);margin:0}
+.ov{position:fixed;inset:0;background:rgba(8,30,28,.6);display:grid;place-items:center;padding:20px;z-index:9}
+.card{background:var(--card);border-radius:24px;padding:22px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 0 var(--sh)}
+.card h2{font:800 30px/1.05 'Baloo 2',sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+.card p{margin:6px 0}
+.big{font-size:54px;line-height:1.15}
+.tag{color:var(--soft);font-size:14px}
+.btn{display:block;width:100%;margin-top:10px;min-height:50px;border:0;border-radius:16px;font:800 17px Nunito,sans-serif;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 #c23a30}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.prog{height:10px;border-radius:5px;background:var(--tile);overflow:hidden;margin-top:12px}
+.prog div{height:100%;width:0;background:var(--sun);transition:width 3s linear}
+.grid8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:34px;margin:12px 0}
+.grid8 span{background:var(--tile);border-radius:14px;padding:6px 0}
+.grid8 .no{filter:grayscale(1) brightness(0);opacity:.22}
+@keyframes hang{from{transform:translateY(-50px) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{to{transform:translateY(-26px) scale(1.3);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes flip{50%{transform:scaleX(0)}}
+@keyframes shk{20%,60%{transform:translateX(-6px) rotate(-2deg)}40%,80%{transform:translateX(6px) rotate(2deg)}}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="top"><h1>🦝 Lost Sock Club</h1><button class="chip" id="lang" aria-label="Language">TR</button></header>
+  <div class="bar"><span class="chip" id="lv"></span><span class="chip" id="coins"></span><button class="chip" id="albumBtn"></button><button class="chip" id="boxBtn" aria-label="Daily box">🎁</button></div>
+  <p class="hint" id="hint"></p>
+  <section class="lw" id="lw"><svg class="rope" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 8Q50 28 100 8"/></svg><div class="slots" id="slots"></div></section>
+  <section class="piles" id="piles"></section>
+  <nav class="boost"><button class="bb" id="mag"><i>🧲</i><span></span><em></em></button><button class="bb" id="shake"><i>🫧</i><span></span><em></em></button><button class="bb" id="dry"><i>☀️</i><span></span><em></em></button></nav>
+  <p class="note" id="note"></p>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P='M16 2H42V54Q42 76 24 78H10Q2 78 2 70Q2 62 10 60H16Z';
+const D=[{c:'#ff6b8b',a:'#fff',m:'stripe'},{c:'#1fb5a5',a:'#ffe14d',m:'dot'},{c:'#ffc531',a:'#e8590c',m:'zig'},{c:'#8a63ff',a:'#fff',m:'heart'},{c:'#ff8a3d',a:'#4a2b85',m:'stripe'},{c:'#47b04b',a:'#fff59d',m:'star'},{c:'#3d7bff',a:'#fff',m:'dot'},{c:'#e8423f',a:'#fff',m:'zig'},{c:'#66707c',a:'#ff8fb1',m:'heel'}];
+const ANI=['🦔','🐸','🐧','🦊','🐢','🐿️','🐨','🐝'];
+const HEART='M4 7.5C1 5.5 0 4 0 2.5A2 2 0 0 1 4 1.6A2 2 0 0 1 8 2.5C8 4 7 5.5 4 7.5Z';
+const STAR='M5 0L6.2 3.4L10 3.5L7 5.8L8.1 9.5L5 7.3L1.9 9.5L3 5.8L0 3.5L3.8 3.4Z';
+const T={
+en:{lvl:'Level',hint1:'Tap a sock to hang it. Two of a kind make a pair!',hint2:'Inside-out sock! Tap once to flip it.',hint3:'Wet socks need 2 moves to dry before they pair.',hint4:'A holey sock! Pair it to free the friend hiding inside.',tip:'Plan ahead: the line only has 7 pegs.',full:'The line is full!',cont:'+1 peg',retry:'Try again',clear:'Level clear!',collect:'Collect',dbl:'2× bubbles',ad:'Rewarded ad · demo',adDone:'Reward granted!',album:'Sock friends',albumMsg:'Pair holey socks to find them all.',box:'Free sock box',boxMsg:'Watch a short ad for a free reward. Once a day.',boxNo:'Come back tomorrow!',openBox:'Open',mag:'Magnet',shake:'Shake',dry:'Dryer',magNo:'Hang a sock first, the magnet finds its twin.',dryNo:'No wet socks on the line.',found:'New friend!',holeMsg:'It was hiding in the hole!',yay:'Yay!',got:'You got',sunny:'The sun dried the rest!',close:'Close',note:'Demo · ads are simulated'},
+tr:{lvl:'Seviye',hint1:'Asmak için bir çoraba dokun. Aynı iki çorap çift olur!',hint2:'Ters çorap! Düzeltmek için bir kez dokun.',hint3:'Islak çoraplar eşleşmeden önce 2 hamle kurur.',hint4:'Delik çorap! Eşleştir, içinde saklanan dostu kurtar.',tip:'Önünü planla: ipte sadece 7 mandal var.',full:'İp doldu!',cont:'+1 mandal',retry:'Tekrar dene',clear:'Seviye tamam!',collect:'Al',dbl:'2× köpük',ad:'Ödüllü reklam · demo',adDone:'Ödül verildi!',album:'Çorap dostları',albumMsg:'Hepsini bulmak için delik çorapları eşleştir.',box:'Ücretsiz çorap kutusu',boxMsg:'Kısa bir reklam izle, ücretsiz ödül kazan. Günde bir kez.',boxNo:'Yarın yine gel!',openBox:'Aç',mag:'Mıknatıs',shake:'Salla',dry:'Kurutucu',magNo:'Önce bir çorap as, mıknatıs eşini bulur.',dryNo:'İpte ıslak çorap yok.',found:'Yeni dost!',holeMsg:'Delikte saklanıyormuş!',yay:'Harika!',got:'Kazandın',sunny:'Güneş kalanları kuruttu!',close:'Kapat',note:'Demo · reklamlar temsilîdir'}};
+const S={lvl:1,coins:0,album:[],boost:{mag:1,shake:1,dry:1},lang:(navigator.language||'en').toLowerCase().startsWith('tr')?'tr':'en',box:''};
+let G=null,busy=false,uid=0,actx=null,ACT={};
+const t=k=>T[S.lang][k];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{localStorage.setItem('lsc1',JSON.stringify(S))}catch(e){}};
+
+function sockSVG(k){
+  if(k.t==='inv')return `<svg viewBox="0 0 60 84"><path d="${P}" fill="#ece6da" stroke="#b9ae9c" stroke-width="1.6"/><path d="M20 9H38M20 18V56M38 18V56M8 67H36" stroke="#c9bfae" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/><text x="29" y="44" text-anchor="middle" font-size="20" font-weight="800" fill="#9b8f7c" font-family="sans-serif">↻</text></svg>`;
+  const d=D[k.d],a=d.a;let m='';
+  if(d.m==='stripe')m=[18,28,38,48].map(y=>`<rect x="16" y="${y}" width="26" height="5" fill="${a}"/>`).join('');
+  if(d.m==='dot')m=[[22,21],[35,26],[25,34],[36,42],[22,49]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${a}"/>`).join('');
+  if(d.m==='zig')m=`<path d="M16 26l4.33-5 4.33 5 4.33-5 4.33 5 4.33-5 4.33 5M16 44l4.33-5 4.33 5 4.33-5 4.33 5 4.33-5 4.33 5" stroke="${a}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+  if(d.m==='heart')m=[[20,17],[30,31],[20,45]].map(([x,y])=>`<path d="${HEART}" transform="translate(${x} ${y}) scale(1.3)" fill="${a}"/>`).join('');
+  if(d.m==='star')m=[[18,16],[29,30],[18,44]].map(([x,y])=>`<path d="${STAR}" transform="translate(${x} ${y})" fill="${a}"/>`).join('');
+  if(d.m==='heel')m=`<rect x="16" y="34" width="26" height="6" fill="${a}"/>`;
+  const tf=d.m==='heel'?a:'rgba(0,0,0,.14)';
+  return `<svg viewBox="0 0 60 84"><path d="${P}" fill="${d.c}"/>${m}<rect x="36" y="12" width="6" height="44" fill="rgba(0,0,0,.08)"/><path d="M10 60Q2 62 2 70Q2 78 10 78H15V60Z" fill="${tf}"/><path d="M42 56Q42 72 32 77Q31 64 42 56Z" fill="${tf}"/><rect x="16" y="2" width="26" height="10" rx="2" fill="${a}" opacity=".92"/><path d="M20 3V11M24 3V11M28 3V11M32 3V11M36 3V11" stroke="rgba(0,0,0,.13)"/>${k.t==='hole'?'<circle cx="29" cy="40" r="6" fill="#2a2522"/><circle cx="27" cy="39.5" r="1.3" fill="#fff"/><circle cx="31.2" cy="39.5" r="1.3" fill="#fff"/>':''}${k.t==='wet'?`<path d="${P}" fill="#2a6fd6" opacity=".28"/><path d="M12 79q-2.5 3 0 4.5q2.5-1.5 0-4.5ZM24 80q-2 2.5 0 3.8q2-1.3 0-3.8Z" fill="#4aa3ff"/>`:''}<path d="${P}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></svg>`;
+}
+
+function newLevel(){
+  const n=S.lvl,p=Math.min(9,3+n),st=Math.min(6,3+Math.ceil(n/2)),inv=n>=2?.2:0,wet=n>=3?.18:0;
+  const all=[];for(let d=0;d<p;d++)for(let c=0;c<4;c++)all.push({id:++uid,d,t:''});
+  shuffle(all).forEach(k=>{const r=Math.random();if(r<inv)k.t='inv';else if(r<inv+wet)k.t='wet'});
+  if(n>=4)shuffle(all.filter(k=>!k.t)).slice(0,2).forEach(k=>k.t='hole');
+  const stacks=Array.from({length:st},()=>[]);all.forEach((k,i)=>stacks[i%st].push(k));
+  G={stacks,line:[],slots:7,fresh:null,flipId:null,pop:[],hk:['hint1','hint2','hint3','hint4','tip'][Math.min(n,5)-1]};
+  render();
+}
+
+function updateBoost(){['mag','shake','dry'].forEach(b=>{const el=$(b);el.querySelector('span').textContent=t(b);el.querySelector('em').textContent=S.boost[b]>0?S.boost[b]:'▶'})}
+
+function render(){
+  document.documentElement.lang=S.lang;
+  $('lv').textContent=`${t('lvl')} ${S.lvl}`;$('coins').textContent=`🫧 ${S.coins}`;$('albumBtn').textContent=`🐾 ${S.album.length}/8`;
+  $('lang').textContent=S.lang==='tr'?'EN':'TR';$('hint').textContent='🦝 '+t(G.hk);$('note').textContent=t('note');
+  const n=Math.max(G.slots,G.line.length),s=$('slots');s.style.setProperty('--n',n);
+  let h='';
+  for(let i=0;i<n;i++){const f=(i+.5)/n,y=8+40*f*(1-f)-7,k=G.line[i];
+    h+=`<div class="slot${k?'':' empty'}" style="padding-top:${y.toFixed(1)}px"><i class="peg"></i>${k?`<div class="sock${k.id===G.fresh?' in':''}${G.pop.includes(k.id)?' pop':''}" style="--dl:${(-i*.4).toFixed(1)}s">${sockSVG(k)}${k.t==='wet'?`<b>💧${k.w}</b>`:''}</div>`:''}</div>`}
+  s.innerHTML=h;
+  const p=$('piles'),lock=busy||G.line.length>=G.slots;p.style.setProperty('--n',G.stacks.length);
+  p.innerHTML=G.stacks.map((st,i)=>{const top=st[st.length-1],nx=st[st.length-2];
+    return `<div class="col"><div class="pile">${nx?`<div class="peek">${sockSVG(nx)}</div>`:''}${top?`<button data-i="${i}" aria-label="sock"${lock?' disabled':''}${top.id===G.flipId?' class="flip"':''}>${sockSVG(top)}</button>`:''}</div><div class="basket">${st.length||'✓'}</div></div>`}).join('');
+  updateBoost();G.fresh=null;G.flipId=null;
+}
+
+function tick(){G.line.forEach(k=>{if(k.t==='wet'&&--k.w<=0)k.t=''})}
+function place(k){
+  if(k.t==='wet')k.w=2;
+  const j=k.t==='wet'?-1:G.line.findIndex(o=>o.d===k.d&&o.t!=='wet');
+  j<0?G.line.push(k):G.line.splice(j+1,0,k);G.fresh=k.id;
+}
+function pairs(){const seen={},out=[];G.line.forEach(k=>{if(k.t==='wet')return;if(seen[k.d]!==undefined){out.push(seen[k.d],k.id);delete seen[k.d]}else seen[k.d]=k.id});return out}
+function settle(){
+  const pr=pairs();
+  if(!pr.length){render();return check()}
+  busy=true;render();
+  setTimeout(()=>{
+    G.pop=pr;render();sfx();buzz();floatTxt(`+${pr.length/2} 🫧`,G.line.findIndex(k=>k.id===pr[0]));
+    setTimeout(()=>{
+      const holes=G.line.filter(k=>pr.includes(k.id)&&k.t==='hole').length;
+      G.line=G.line.filter(k=>!pr.includes(k.id));G.pop=[];S.coins+=pr.length/2;busy=false;render();save();
+      holes?rescue(holes,check):check();
+    },300);
+  },280);
+}
+function check(){
+  const left=G.stacks.some(s=>s.length);
+  if(!left){
+    if(G.line.some(k=>k.t==='wet')){G.line.forEach(k=>{if(k.t==='wet')k.t=''});toast(t('sunny'));return settle()}
+    if(!G.line.length)return win();
+  }
+  if(left&&G.line.length>=G.slots)lose();
+}
+
+const B={
+  mag(){const tg=G.line.find(k=>k.t!=='wet'&&G.stacks.some(s=>s.some(o=>o.d===k.d)));
+    if(!tg){toast(t('magNo'));return false}
+    for(const s of G.stacks){const j=s.findIndex(o=>o.d===tg.d);if(j>=0){const o=s.splice(j,1)[0];if(o.t!=='hole')o.t='';G.line.splice(G.line.indexOf(tg)+1,0,o);G.fresh=o.id;break}}
+    settle();return true},
+  shake(){const all=shuffle(G.stacks.flat());let i=0;G.stacks=G.stacks.map(s=>all.slice(i,i+=s.length));render();const p=$('piles');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');return true},
+  dry(){if(!G.line.some(k=>k.t==='wet')){toast(t('dryNo'));return false}G.line.forEach(k=>{if(k.t==='wet')k.t=''});settle();return true}
+};
+
+function modal(html,acts){ACT=acts;$('card').innerHTML=html;$('ov').hidden=false}
+function closeModal(){$('ov').hidden=true}
+function ad(cb){
+  modal(`<p class="tag">${t('ad')}</p><div class="big">📺</div><p id="adt">3</p><div class="prog"><div id="adp"></div></div>`,{});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('adp').style.width='100%'}));
+  let n=3;const iv=setInterval(()=>{n--;$('adt').textContent=n>0?n:t('adDone');if(n<=0){clearInterval(iv);setTimeout(()=>{closeModal();cb()},500)}},1000);
+}
+function win(){
+  const r=15+5*S.lvl;sfx(1);buzz();
+  modal(`<h2>${t('clear')}</h2><div class="big">🧺✨</div><p>+${r} 🫧</p><button class="btn" data-act="dbl">▶ ${t('dbl')}</button><button class="btn alt" data-act="col">${t('collect')}</button>`,
+    {dbl:()=>ad(()=>next(r*2)),col:()=>next(r)});
+}
+function next(r){S.coins+=r;S.lvl++;save();closeModal();newLevel()}
+function lose(){
+  modal(`<h2>${t('full')}</h2><div class="big">🧦🧦🧦</div>${G.slots<10?`<button class="btn" data-act="cont">▶ ${t('cont')}</button>`:''}<button class="btn alt" data-act="retry">${t('retry')}</button>`,
+    {cont:()=>ad(()=>{G.slots++;render()}),retry:()=>{closeModal();newLevel()}});
+}
+function rescue(n,cb){
+  const got=[];for(let i=0;i<n;i++){const free=ANI.filter(a=>!S.album.includes(a));if(free.length){const a=free[rnd(free.length)];S.album.push(a);got.push(a)}else{S.coins+=10;got.push('+10 🫧')}}
+  save();render();buzz();
+  modal(`<h2>${t('found')}</h2><div class="big">${got.join(' ')}</div><p>${t('holeMsg')}</p><button class="btn" data-act="ok">${t('yay')}</button>`,{ok:()=>{closeModal();cb()}});
+}
+function toast(m){const h=$('hint');h.textContent='🦝 '+m;h.classList.add('flash');clearTimeout(toast.t);toast.t=setTimeout(()=>{h.classList.remove('flash');h.textContent='🦝 '+t(G.hk)},1800)}
+function floatTxt(m,idx){const el=document.createElement('div');el.className='fl';el.textContent=m;el.style.left=`calc(${((Math.max(idx,0)+1)/Math.max(G.slots,G.line.length)*100).toFixed(1)}% - 18px)`;$('lw').append(el);setTimeout(()=>el.remove(),800)}
+function sfx(big){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime;o.frequency.setValueAtTime(big?440:520,n);o.frequency.exponentialRampToValueAtTime(big?1320:900,n+.12);g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g).connect(actx.destination);o.start(n);o.stop(n+.22)}catch(e){}}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+
+$('piles').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||busy)return;unlock();
+  const st=G.stacks[+b.dataset.i],k=st[st.length-1];
+  if(k.t==='inv'){k.t='';G.flipId=k.id;render();return}
+  if(G.line.length>=G.slots)return;
+  st.pop();tick();place(k);settle();
+};
+document.querySelector('.boost').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;unlock();const id=b.id;
+  if(S.boost[id]>0){S.boost[id]--;if(!B[id]())S.boost[id]++;save();updateBoost()}
+  else ad(()=>{if(!B[id]())S.boost[id]++;save();updateBoost()});
+};
+$('card').onclick=e=>{const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act]()};
+$('lang').onclick=()=>{if(busy)return;S.lang=S.lang==='tr'?'en':'tr';save();render()};
+$('albumBtn').onclick=()=>{if(busy)return;modal(`<h2>${t('album')}</h2><div class="grid8">${ANI.map(a=>`<span class="${S.album.includes(a)?'':'no'}">${a}</span>`).join('')}</div><p>${t('albumMsg')}</p><button class="btn" data-act="ok">${t('close')}</button>`,{ok:closeModal})};
+$('boxBtn').onclick=()=>{if(busy)return;const today=new Date().toDateString();
+  if(S.box===today)return modal(`<h2>${t('box')}</h2><div class="big">⏳</div><p>${t('boxNo')}</p><button class="btn" data-act="ok">${t('close')}</button>`,{ok:closeModal});
+  modal(`<h2>${t('box')}</h2><div class="big">🎁</div><p>${t('boxMsg')}</p><button class="btn" data-act="open">▶ ${t('openBox')}</button><button class="btn alt" data-act="no">${t('close')}</button>`,
+    {no:closeModal,open:()=>ad(()=>{S.box=today;let txt;if(rnd(3)===0){S.coins+=30;txt='+30 🫧'}else{const b=['mag','shake','dry'][rnd(3)];S.boost[b]++;txt=`+1 ${t(b)}`}
+      save();render();modal(`<h2>${t('got')}</h2><div class="big">🎁</div><p>${txt}</p><button class="btn" data-act="ok">${t('yay')}</button>`,{ok:closeModal})})});
+};
+
+function start(data){
+  try{const s=JSON.parse(localStorage.getItem('lsc1'));if(s)Object.assign(S,s)}catch(e){}
+  if(data&&data.S)Object.assign(S,data.S);
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  newLevel();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
