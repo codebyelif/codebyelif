@@ -21,4 +21,5 @@ ${frag}
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'index.html'), html);
+fs.cpSync(path.join(__dirname, '..', '..', 'assets'), path.join(outDir, 'assets'), { recursive: true });
 console.log('www/index.html uretildi (' + html.length + ' bayt)');

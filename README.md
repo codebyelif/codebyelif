@@ -15,7 +15,7 @@ Türkiye’den Almanya’ya öğrenim ya da iş için taşınanlara, resmî işl
 🔗 [Canlı prototip](https://share.gemini.google/FAJgxzcCEMkf) · 📐 [Tasarım dokümanı](projeler/ankommen/tasarim.md)
 
 ### [Lost Sock Club](projeler/lost-sock-club/) *(fikir aşamasında)*
-Rakun Rocco'nun çamaşırhanesinde çorapları eşleştirip ipe astığın, ödüllü reklamla para kazanan rahatlatıcı bir bulmaca oyunu.
+Çamaşırhanede çorapları eşleştirip ipe astığın, ödüllü reklamla para kazanan rahatlatıcı bir bulmaca oyunu.
 
 🎮 [Oynanabilir demo](projeler/lost-sock-club/demo.html) · 📐 [Tasarım dokümanı](projeler/lost-sock-club/tasarim.md) · 💡 [Yedek oyun fikirleri](projeler/oyun-fikirleri.md)
 

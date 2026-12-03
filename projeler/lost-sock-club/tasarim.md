@@ -2,7 +2,7 @@
 
 **Tür:** Hibrit-gündelik eşleştirme ve sıralama
 **Tema:** Rahatlatıcı toparlama + sevimli hayvanlar (her pazarda tutan tema)
-**Tek cümle:** Rakun Rocco'nun çamaşırhanesinde yığından çorapları çiftleyip ipe asarak kaybolan çorapların gizemini çözersin.
+**Tek cümle:** Çamaşırhanede yığından çorapları çiftleyip ipe asarak kaybolan çorapların gizemini çözersin.
 
 ## Çekirdek döngü
 1. Tek bir çamaşır sepetinin üstünde birkaç çorap görünür. Birine dokun, ipe (7 mandal) asılır ve yerine sepetten yenisi çıkar.
