@@ -255,7 +255,38 @@ const B={
 
 function modal(html,acts){ACT=acts;$('card').innerHTML=html;$('ov').hidden=false}
 function closeModal(){$('ov').hidden=true}
+let admobReady=null;
+function admobInit(A){
+  return admobReady||(admobReady=(async()=>{
+    const info=await A.requestConsentInfo();
+    if(info&&info.isConsentFormAvailable&&info.status==='REQUIRED')await A.showConsentForm();
+    await A.initialize();
+  })().catch(e=>{admobReady=null;throw e}));
+}
+async function nativeAd(A){
+  await admobInit(A);
+  const ad=await A.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true});
+  let earned=false,hs=[];
+  let fail;
+  const done=new Promise((res,rej)=>{
+    fail=rej;
+    A.addListener('onRewardedVideoAdReward',()=>{earned=true}).then(h=>hs.push(h));
+    A.addListener('onRewardedVideoAdDismissed',()=>res()).then(h=>hs.push(h));
+    A.addListener('onRewardedVideoAdFailedToShow',e=>rej(e)).then(h=>hs.push(h));
+  });
+  await new Promise(r=>setTimeout(r,50));
+  try{
+    A.showRewardVideoAd(ad&&ad.adId?{adId:ad.adId}:undefined).then(()=>{earned=true},e=>{if(!earned)fail(e)});
+    await done;
+  }finally{hs.forEach(h=>h.remove&&h.remove())}
+  return earned;
+}
 function ad(cb){
+  const A=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.AdMob;
+  if(A){nativeAd(A).then(ok=>{if(ok)cb()},()=>simAd(cb));return}
+  simAd(cb);
+}
+function simAd(cb){
   modal(`<p class="tag">${t('ad')}</p><div class="big">📺</div><p id="adt">3</p><div class="prog"><div id="adp"></div></div>`,{});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('adp').style.width='100%'}));
   let n=3;const iv=setInterval(()=>{n--;$('adt').textContent=n>0?n:t('adDone');if(n<=0){clearInterval(iv);setTimeout(()=>{closeModal();cb()},500)}},1000);

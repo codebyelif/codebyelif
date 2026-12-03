@@ -1,0 +1,49 @@
+name: Lost Sock Club Android
+
+on:
+  push:
+    paths:
+      - 'projeler/lost-sock-club/**'
+      - '.github/workflows/lost-sock-club-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projeler/lost-sock-club/app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: projeler/lost-sock-club/app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bagimliliklari kur
+        run: npm ci
+
+      - name: www/index.html uret
+        run: npm run sync
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Debug APK derle
+        working-directory: projeler/lost-sock-club/app/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lost-sock-club-debug-apk
+          path: projeler/lost-sock-club/app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

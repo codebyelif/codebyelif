@@ -1,0 +1,15 @@
+{
+  "name": "lost-sock-club-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lost Sock Club Android sarmalayici (Capacitor)",
+  "scripts": {
+    "sync": "node scripts/sync.js"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.0.0",
+    "@capacitor/android": "9.0.0",
+    "@capacitor/cli": "9.0.0",
+    "@capacitor/core": "9.0.0"
+  }
+}
