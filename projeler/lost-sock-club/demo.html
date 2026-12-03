@@ -60,7 +60,7 @@ button.pill{cursor:pointer}
 .floor{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr);grid-template-areas:"heap boost cust";align-items:end;gap:14px}
 .heapw{grid-area:heap;display:flex;flex-direction:column;align-items:center}
 .heap{position:relative;width:100%;max-width:540px;aspect-ratio:1.7}
-.heap::after{content:'';position:absolute;left:-3%;right:-3%;bottom:-5%;height:24%;border-radius:16px 16px 26px 26px;background:var(--tb);box-shadow:0 8px 0 rgba(60,90,120,.25)}
+.heap::after{content:'';position:absolute;z-index:3;pointer-events:none;left:-5%;right:-5%;bottom:-6%;height:26%;border-radius:14px 14px 50% 50%/14px 14px 70% 70%;background:var(--tb);box-shadow:inset 0 9px 0 rgba(255,255,255,.4),inset 0 -12px 0 rgba(0,0,0,.08),0 8px 0 rgba(60,40,110,.25)}
 .heap>*{position:absolute;width:22%;aspect-ratio:60/84;padding:0;border:0;background:none;z-index:1}
 .back{filter:brightness(.72) saturate(.7);pointer-events:none}
 .heap>button{z-index:2;cursor:pointer;transform:rotate(var(--r));transition:transform .12s;filter:drop-shadow(0 4px 3px rgba(0,0,0,.22))}
@@ -85,8 +85,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radi
 #popx{position:absolute;top:-22%;left:50%;font:800 42px 'Baloo 2',sans-serif;color:#ffd23f;-webkit-text-stroke:2px #8a4b16;paint-order:stroke fill;opacity:0;transform:translateX(-50%);pointer-events:none}
 #popx.on{animation:popx .7s}
 .ball{position:fixed;width:40px;height:40px;z-index:5;pointer-events:none;transition:transform .6s cubic-bezier(.45,-.5,.6,1)}
+.ghost{position:fixed;z-index:8;pointer-events:none;transform:rotate(-6deg) scale(1.08);filter:drop-shadow(0 10px 8px rgba(0,0,0,.3))}
+.slot.tgt .peg{background:#5fd27a;box-shadow:0 0 0 5px rgba(95,210,122,.45)}
+.slot.bad .peg{background:#ff7a70}
+.heap>button,.slot .sock{touch-action:none}
+.slot .sock{cursor:grab}
 .note{text-align:center;font-size:13px;color:var(--nt);margin:0}
-:root{--w1:#fbeedd;--w2:#f1d6bb;--g1:#9fd8ff;--g2:#e6f6ff;--wa:#d4e9e2;--wl:#c2ddd4;--fl:#c8976a;--rg:#9fd0c7;--sg:#fff4e4;--st:#d0644f;--r1:#8a5a2b;--r2:#b07a42;--pg:linear-gradient(90deg,#ecbd85,#b5763a);--tb:linear-gradient(#b9d9f0,#86b6db);--nt:var(--soft);--drip:transparent}
+:root{--w1:#fbeedd;--w2:#f1d6bb;--g1:#9fd8ff;--g2:#e6f6ff;--wa:#d4e9e2;--wl:#c2ddd4;--fl:#c8976a;--rg:#9fd0c7;--sg:#fff4e4;--st:#d0644f;--r1:#8a5a2b;--r2:#b07a42;--pg:linear-gradient(90deg,#ecbd85,#b5763a);--tb:linear-gradient(#cdb9f5,#9d86dc);--nt:var(--soft);--drip:transparent}
 body[data-th="1"]{background:#3a1d5c;--w1:#3a1d5c;--w2:#5b2a6e;--g1:#ff7be5;--g2:#7be8ff;--wa:#2a1a45;--wl:#46306b;--fl:#3b2440;--rg:#ff2d95;--sg:#1a0f2e;--st:#2cf6ff;--r1:#ff2d95;--r2:#2cf6ff;--pg:linear-gradient(90deg,#ff7bd0,#c3127e);--tb:linear-gradient(#5a3a8a,#3b2266);--nt:#e9d8ff;--drip:#ff2d95}
 body[data-th="2"]{background:#0e1330;--w1:#0e1330;--w2:#241a4a;--g1:#6a5cff;--g2:#3de3ff;--wa:#141a3a;--wl:#252d5a;--fl:#1c1630;--rg:#5a3cff;--sg:#0b0f24;--st:#c6a6ff;--r1:#7a5cff;--r2:#3de3ff;--pg:linear-gradient(90deg,#f0c27a,#8a5a1e);--tb:linear-gradient(#3a2f7a,#221a50);--nt:#cfd6ff;--drip:#7a5cff;--so:rgba(170,220,255,.85)}
 body[data-th="1"] #sign{filter:drop-shadow(0 0 6px #2cf6ff)}
@@ -165,8 +170,8 @@ const ANI=['🦔','🐸','🐧','🦊','🐢','🐿️','🐨','🐝'];
 const HEART='M4 7.5C1 5.5 0 4 0 2.5A2 2 0 0 1 4 1.6A2 2 0 0 1 8 2.5C8 4 7 5.5 4 7.5Z';
 const STAR='M5 0L6.2 3.4L10 3.5L7 5.8L8.1 9.5L5 7.3L1.9 9.5L3 5.8L0 3.5L3.8 3.4Z';
 const T={
-en:{lvl:'Level',hint1:'Tap a sock to hang it. Two of a kind make a pair!',hint2:'Upside-down sock! Tap once to turn it.',hint3:'Knotted socks hang together and need 2 free pegs.',hint4:'Wet socks need 2 moves to dry before they pair.',hint5:'A holey sock! Pair it to free the friend hiding inside.',need2:'Knotted socks need 2 free pegs!',tip:'Plan ahead: the line only has 7 pegs.',full:'The line is full!',cont:'+1 peg',retry:'Try again',clear:'Level clear!',collect:'Collect',dbl:'2× coins',ad:'Rewarded ad · demo',adDone:'Reward granted!',album:'Sock friends',albumMsg:'Pair holey socks to find them all.',box:'Free sock box',boxMsg:'Watch a short ad for a free reward. Once a day.',boxNo:'Come back tomorrow!',openBox:'Open',mag:'Magnet',shake:'Shake',dry:'Dryer',magNo:'Hang a sock first, the magnet finds its twin.',dryNo:'No wet socks on the line.',found:'New friend!',holeMsg:'It was hiding in the hole!',yay:'Yay!',got:'You got',sunny:'The sun dried the rest!',close:'Close',note:'Demo · ads are simulated',heap:'Sock pile',cust:'Customer basket',sign:'LAUNDROMAT',daily:'Daily box',coll:'Collection',era:'New era unlocked!',era1:'Neon Night',era2:'Cosmic Laundry',eraMsg:'Wild new socks, a new look and new pegs.'},
-tr:{lvl:'Seviye',hint1:'Asmak için bir çoraba dokun. Aynı iki çorap çift olur!',hint2:'Baş aşağı çorap! Çevirmek için bir kez dokun.',hint3:'Düğümlü çoraplar birlikte asılır, 2 boş mandal ister.',hint4:'Islak çoraplar eşleşmeden önce 2 hamle kurur.',hint5:'Delik çorap! Eşleştir, içinde saklanan dostu kurtar.',need2:'Düğümlü çoraplar için 2 boş mandal gerek!',tip:'Önünü planla: ipte sadece 7 mandal var.',full:'İp doldu!',cont:'+1 mandal',retry:'Tekrar dene',clear:'Seviye tamam!',collect:'Al',dbl:'2× altın',ad:'Ödüllü reklam · demo',adDone:'Ödül verildi!',album:'Çorap dostları',albumMsg:'Hepsini bulmak için delik çorapları eşleştir.',box:'Ücretsiz çorap kutusu',boxMsg:'Kısa bir reklam izle, ücretsiz ödül kazan. Günde bir kez.',boxNo:'Yarın yine gel!',openBox:'Aç',mag:'Mıknatıs',shake:'Salla',dry:'Kurutucu',magNo:'Önce bir çorap as, mıknatıs eşini bulur.',dryNo:'İpte ıslak çorap yok.',found:'Yeni dost!',holeMsg:'Delikte saklanıyormuş!',yay:'Harika!',got:'Kazandın',sunny:'Güneş kalanları kuruttu!',close:'Kapat',note:'Demo · reklamlar temsilîdir',heap:'Çorap yığını',cust:'Müşteri sepeti',sign:'ÇAMAŞIRHANE',daily:'Günlük kutu',coll:'Koleksiyon',era:'Yeni dönem açıldı!',era1:'Neon Gece',era2:'Kozmik Çamaşırhane',eraMsg:'Yeni çılgın çoraplar, yeni görünüm, yeni mandallar.'}};
+en:{lvl:'Level',hint1:'Drag a sock onto a peg. Two of a kind side by side make a pair!',hint2:'Upside-down sock! Tap once to turn it.',hint3:'Knotted socks hang together and need 2 free pegs.',hint4:'Wet socks need 2 moves to dry before they pair.',hint5:'A holey sock! Pair it to free the friend hiding inside.',need2:'Knotted socks need 2 free pegs side by side!',tip:'Drag hanging socks to empty pegs to line up pairs.',full:'The line is full!',cont:'+1 peg',retry:'Try again',clear:'Level clear!',collect:'Collect',dbl:'2× coins',ad:'Rewarded ad · demo',adDone:'Reward granted!',album:'Sock friends',albumMsg:'Pair holey socks to find them all.',box:'Free sock box',boxMsg:'Watch a short ad for a free reward. Once a day.',boxNo:'Come back tomorrow!',openBox:'Open',mag:'Magnet',shake:'Shake',dry:'Dryer',magNo:'Hang a sock first, the magnet finds its twin.',dryNo:'No wet socks on the line.',found:'New friend!',holeMsg:'It was hiding in the hole!',yay:'Yay!',got:'You got',sunny:'The sun dried the rest!',close:'Close',note:'Demo · ads are simulated',heap:'Sock pile',cust:'Customer basket',sign:'LAUNDROMAT',daily:'Daily box',coll:'Collection',era:'New era unlocked!',era1:'Neon Night',era2:'Cosmic Laundry',eraMsg:'Wild new socks, a new look and new pegs.'},
+tr:{lvl:'Seviye',hint1:'Bir çorabı mandala sürükle. Yan yana aynı iki çorap çift olur!',hint2:'Baş aşağı çorap! Çevirmek için bir kez dokun.',hint3:'Düğümlü çoraplar birlikte asılır, 2 boş mandal ister.',hint4:'Islak çoraplar eşleşmeden önce 2 hamle kurur.',hint5:'Delik çorap! Eşleştir, içinde saklanan dostu kurtar.',need2:'Düğümlü çoraplar için yan yana 2 boş mandal gerek!',tip:'Asılı çorapları boş mandallara sürükleyip eşleri yan yana getir.',full:'İp doldu!',cont:'+1 mandal',retry:'Tekrar dene',clear:'Seviye tamam!',collect:'Al',dbl:'2× altın',ad:'Ödüllü reklam · demo',adDone:'Ödül verildi!',album:'Çorap dostları',albumMsg:'Hepsini bulmak için delik çorapları eşleştir.',box:'Ücretsiz çorap kutusu',boxMsg:'Kısa bir reklam izle, ücretsiz ödül kazan. Günde bir kez.',boxNo:'Yarın yine gel!',openBox:'Aç',mag:'Mıknatıs',shake:'Salla',dry:'Kurutucu',magNo:'Önce bir çorap as, mıknatıs eşini bulur.',dryNo:'İpte ıslak çorap yok.',found:'Yeni dost!',holeMsg:'Delikte saklanıyormuş!',yay:'Harika!',got:'Kazandın',sunny:'Güneş kalanları kuruttu!',close:'Kapat',note:'Demo · reklamlar temsilîdir',heap:'Çorap yığını',cust:'Müşteri sepeti',sign:'ÇAMAŞIRHANE',daily:'Günlük kutu',coll:'Koleksiyon',era:'Yeni dönem açıldı!',era1:'Neon Gece',era2:'Kozmik Çamaşırhane',eraMsg:'Yeni çılgın çoraplar, yeni görünüm, yeni mandallar.'}};
 const S={lvl:1,coins:0,album:[],boost:{mag:1,shake:1,dry:1},lang:(navigator.language||'en').toLowerCase().startsWith('tr')?'tr':'en',box:''};
 let G=null,busy=false,uid=0,actx=null,ACT={};
 const t=k=>T[S.lang][k];
@@ -201,7 +206,7 @@ function newLevel(){
   if(n>=5)shuffle(all.filter(k=>!k.t)).slice(0,2).forEach(k=>k.t='hole');
   if(n>=3){const pl=all.filter(k=>!k.t);for(let i=0;i+1<pl.length&&i<6;i+=2){if(pl[i].d===pl[i+1].d)continue;pl[i].t='knot';pl[i].k2=pl[i+1];all.splice(all.indexOf(pl[i+1]),1)}}
   const V=Math.max(4,7-Math.floor(n/2));
-  G={total:p*2,done:0,vis:all.splice(0,V),deck:all,line:[],slots:7,fresh:null,flipId:null,pop:[],hk:['hint1','hint2','hint3','hint4','hint5','tip'][Math.min(n,6)-1]};
+  G={total:p*2,done:0,vis:all.splice(0,V),deck:all,line:Array(7).fill(null),slots:7,fresh:null,flipId:null,pop:[],hk:['hint1','hint2','hint3','hint4','hint5','tip'][Math.min(n,6)-1]};
   render();
 }
 
@@ -214,31 +219,32 @@ function render(){
   const n=Math.max(G.slots,G.line.length),s=$('slots');s.style.setProperty('--n',n);
   let h='';
   for(let i=0;i<n;i++){const f=(i+.5)/n,y=8+40*f*(1-f)-7,k=G.line[i];
-    h+=`<div class="slot${k?'':' empty'}" style="padding-top:${y.toFixed(1)}px"><i class="peg">${i+1}</i>${k?`<div data-d="${k.d}" class="sock${k.id===G.fresh?' in':''}${G.pop.includes(k.id)?' pop':''}" style="--dl:${(-i*.4).toFixed(1)}s">${sockSVG(k)}${k.t==='wet'?`<b>💧${k.w}</b>`:''}</div>`:''}</div>`}
+    h+=`<div data-s="${i}" class="slot${k?'':' empty'}" style="padding-top:${y.toFixed(1)}px"><i class="peg">${i+1}</i>${k?`<div data-d="${k.d}" class="sock${k.id===G.fresh?' in':''}${G.pop.includes(k.id)?' pop':''}" style="--dl:${(-i*.4).toFixed(1)}s">${sockSVG(k)}${k.t==='wet'?`<b>💧${k.w}</b>`:''}</div>`:''}</div>`}
   s.innerHTML=h;
-  const p=$('piles'),lock=busy||G.line.length>=G.slots;
-  const POS=[[4,40,-22],[26,36,10],[49,40,-8],[72,42,20],[14,8,8],[38,4,-14],[61,10,12]];
-  const back=G.deck.slice(0,8).map((k,i)=>`<span class="back" style="left:${4+i*10}%;top:${44-(i%3)*8}%;transform:rotate(${(i%2?1:-1)*(18+i*6)}deg)">${sockSVG({d:k.d,t:''})}</span>`).join('');
+  const p=$('piles'),lock=busy;
+  const POS=[[4,54,-22],[26,50,10],[49,54,-8],[72,56,20],[14,22,8],[38,18,-14],[61,24,12]];
+  const back=G.deck.slice(0,12).map((k,i)=>`<span class="back" style="left:${(i%6)*15}%;top:${68-Math.floor(i/6)*16-(i%2)*5}%;transform:rotate(${(i%2?1:-1)*(18+i*6)}deg)">${sockSVG({d:k.d,t:''})}</span>`).join('');
   p.innerHTML=`<div class="heap">${back}${G.vis.map((k,i)=>k?`<button data-i="${i}" aria-label="sock" style="left:${POS[i][0]}%;top:${POS[i][1]}%;--r:${POS[i][2]}deg"${lock?' disabled':''}${k.id===G.flipId?' class="flip"':''}>${k.t==='knot'?`<span class="kn">${sockSVG({d:k.d,t:''})}${sockSVG(k.k2)}<i></i></span>`:sockSVG(k)}</button>`:'').join('')}</div><span class="tag2">${t('heap')} · ${G.deck.length}</span>`;
   updateBoost();G.fresh=null;G.flipId=null;
 }
 
-function tick(){G.line.forEach(k=>{if(k.t==='wet'&&--k.w<=0)k.t=''})}
+function tick(){G.line.forEach(k=>{if(k&&k.t==='wet'&&--k.w<=0)k.t=''})}
 function place(k){
   if(k.t==='wet')k.w=2;
   const j=k.t==='wet'?-1:G.line.findIndex(o=>o.d===k.d&&o.t!=='wet');
   j<0?G.line.push(k):G.line.splice(j+1,0,k);G.fresh=k.id;
 }
-function pairs(){const seen={},out=[];G.line.forEach(k=>{if(k.t==='wet')return;if(seen[k.d]!==undefined){out.push(seen[k.d],k.id);delete seen[k.d]}else seen[k.d]=k.id});return out}
-function settle(){
-  const pr=pairs();
+function pairs(){const out=[];for(let i=0;i<G.line.length-1;i++){const a=G.line[i],b=G.line[i+1];if(a&&b&&a.t!=='wet'&&b.t!=='wet'&&a.d===b.d){out.push(a.id,b.id);i++}}return out}
+function pairsOld(){const seen={},out=[];G.line.forEach(k=>{if(k.t==='wet')return;if(seen[k.d]!==undefined){out.push(seen[k.d],k.id);delete seen[k.d]}else seen[k.d]=k.id});return out}
+function settle(force){
+  const pr=force||pairs();
   if(!pr.length){render();return check()}
   busy=true;render();
   setTimeout(()=>{
-    G.pop=pr;render();flyAll();sfx();buzz();floatTxt(`+${pr.length/2} 🪙`,G.line.findIndex(k=>k.id===pr[0]));
+    G.pop=pr;render();flyAll();sfx();buzz();floatTxt(`+1 🪙`,G.line.findIndex(k=>k&&k.id===pr[0]));
     setTimeout(()=>{
-      const holes=G.line.filter(k=>pr.includes(k.id)&&k.t==='hole').length;
-      G.line=G.line.filter(k=>!pr.includes(k.id));G.pop=[];G.done+=pr.length/2;S.coins+=pr.length/2;busy=false;render();save();
+      const n=Math.ceil(pr.length/2),holes=G.line.filter(k=>k&&pr.includes(k.id)&&k.t==='hole').length;
+      G.line=G.line.map(k=>k&&pr.includes(k.id)?null:k);G.pop=[];G.done+=n;S.coins+=n;busy=false;render();save();
       holes?rescue(holes,check):check();
     },300);
   },280);
@@ -246,20 +252,22 @@ function settle(){
 function check(){
   const left=G.vis.some(Boolean)||G.deck.length>0;
   if(!left){
-    if(G.line.some(k=>k.t==='wet')){G.line.forEach(k=>{if(k.t==='wet')k.t=''});toast(t('sunny'));return settle()}
-    if(!G.line.length)return win();
+    if(G.line.some(k=>k&&k.t==='wet')){G.line.forEach(k=>{if(k&&k.t==='wet')k.t=''});toast(t('sunny'));return settle()}
+    if(!G.line.some(Boolean))return win();
   }
-  const free=G.slots-G.line.length;if(left&&(free<1||(free<2&&G.vis.every(k=>!k||k.t==='knot'))))lose();
+  if(!G.line.some(k=>!k))lose();
 }
 
 const B={
   mag(){const ok=x=>x&&x.t!=='knot';
-    for(const tg of G.line){if(tg.t==='wet')continue;let o,j=G.deck.findIndex(x=>ok(x)&&x.d===tg.d);
-      if(j>=0)o=G.deck.splice(j,1)[0];else{j=G.vis.findIndex(x=>ok(x)&&x.d===tg.d);if(j<0)continue;o=G.vis[j];G.vis[j]=G.deck.shift()||null}
-      if(o.t!=='hole')o.t='';G.line.splice(G.line.indexOf(tg)+1,0,o);G.fresh=o.id;settle();return true}
+    for(const tg of G.line){if(!tg||tg.t==='wet')continue;
+      const tw=G.line.find(o=>o&&o!==tg&&o.d===tg.d&&o.t!=='wet');if(tw){settle([tg.id,tw.id]);return true}
+      let j=G.deck.findIndex(x=>ok(x)&&x.d===tg.d);
+      if(j>=0)G.deck.splice(j,1);else{j=G.vis.findIndex(x=>ok(x)&&x.d===tg.d);if(j<0)continue;G.vis[j]=G.deck.shift()||null}
+      settle([tg.id]);return true}
     toast(t('magNo'));return false},
   shake(){const all=shuffle(G.vis.filter(Boolean).concat(G.deck));G.vis=G.vis.map(()=>all.shift()||null);G.deck=all;render();const p=$('piles');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');return true},
-  dry(){if(!G.line.some(k=>k.t==='wet')){toast(t('dryNo'));return false}G.line.forEach(k=>{if(k.t==='wet')k.t=''});settle();return true}
+  dry(){if(!G.line.some(k=>k&&k.t==='wet')){toast(t('dryNo'));return false}G.line.forEach(k=>{if(k&&k.t==='wet')k.t=''});settle();return true}
 };
 
 function modal(html,acts){ACT=acts;$('card').innerHTML=html;$('ov').hidden=false}
@@ -308,7 +316,7 @@ function win(){
 function next(r){S.coins+=r;S.lvl++;save();closeModal();newLevel();const e=tier(S.lvl);if(e!==tier(S.lvl-1))modal(`<p class="tag">${t('era')}</p><h2>${t('era'+e)}</h2><div class="big">${['','🌈✨','🌌💎'][e]}</div><p>${t('eraMsg')}</p><button class="btn" data-act="ok">${t('yay')}</button>`,{ok:closeModal})}
 function lose(){
   modal(`<h2>${t('full')}</h2><div class="big">🧦🧦🧦</div>${G.slots<10?`<button class="btn" data-act="cont">▶ ${t('cont')}</button>`:''}<button class="btn alt" data-act="retry">${t('retry')}</button>`,
-    {cont:()=>ad(()=>{G.slots++;render()}),retry:()=>{closeModal();newLevel()}});
+    {cont:()=>ad(()=>{G.slots++;G.line.push(null);render()}),retry:()=>{closeModal();newLevel()}});
 }
 function rescue(n,cb){
   const got=[];for(let i=0;i<n;i++){const free=ANI.filter(a=>!S.album.includes(a));if(free.length){const a=free[rnd(free.length)];S.album.push(a);got.push(a)}else{S.coins+=10;got.push('+10 🪙')}}
@@ -329,14 +337,39 @@ function sfx(big){try{if(!actx)return;const o=actx.createOscillator(),g=actx.cre
 function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
 
-$('piles').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b||busy)return;unlock();
-  const i=+b.dataset.i,k=G.vis[i];
-  if(k.t==='up'){k.t='';G.flipId=k.id;render();return}
-  if(G.slots-G.line.length<(k.t==='knot'?2:1))return toast(t('need2'));
-  G.vis[i]=G.deck.shift()||null;tick();
-  if(k.t==='knot'){const k2=k.k2;k.t='';place(k);place(k2)}else place(k);
-  settle();
-};
+let drag=null;
+const kMarkup=k=>k.t==='knot'?`<span class="kn">${sockSVG({d:k.d,t:''})}${sockSVG(k.k2)}<i></i></span>`:sockSVG(k);
+function okDrop(d,i){const L=G.line;if(!(i>=0&&i<L.length))return false;
+  if(d.from==='line')return i!==d.i&&!L[i];
+  return d.k.t==='knot'?!L[i]&&i+1<L.length&&!L[i+1]:!L[i]}
+function tgt(x,y){const s=document.elementFromPoint(x,y)?.closest('.slot');return s?+s.dataset.s:-1}
+function mark(i,ok){document.querySelectorAll('.slot.tgt,.slot.bad').forEach(s=>s.classList.remove('tgt','bad'));if(i>=0)document.querySelector(`.slot[data-s="${i}"]`)?.classList.add(ok?'tgt':'bad')}
+function drop(d,i){const k=d.k;
+  if(!okDrop(d,i)){if(k.t==='knot'&&d.from==='pile'&&i>=0)toast(t('need2'));return render()}
+  tick();
+  if(d.from==='line'){G.line[d.i]=null;G.line[i]=k}
+  else{G.vis[d.i]=G.deck.shift()||null;if(k.t==='knot'){const k2=k.k2;k.t='';G.line[i]=k;G.line[i+1]=k2}else{if(k.t==='wet')k.w=2;G.line[i]=k}}
+  G.fresh=k.id;settle()}
+function tap(d){const k=d.k;if(d.from!=='pile')return;
+  if(k.t==='up'){k.t='';G.flipId=k.id;return render()}
+  const L=G.line,idx=[...L.keys()];let i;
+  if(k.t!=='knot'){const tw=L.findIndex(o=>o&&o.d===k.d&&o.t!=='wet');if(tw>=0)i=[tw+1,tw-1].find(j=>okDrop(d,j))}
+  if(i===undefined)i=idx.find(j=>okDrop(d,j));
+  if(i===undefined)return toast(t(k.t==='knot'?'need2':'full'));
+  drop(d,i)}
+document.addEventListener('pointerdown',e=>{if(busy||!$('ov').hidden||drag)return;
+  const hb=e.target.closest('.heap>button'),ls=e.target.closest('.slot .sock');if(!hb&&!ls)return;
+  const from=hb?'pile':'line',i=hb?+hb.dataset.i:+ls.closest('.slot').dataset.s,k=from==='pile'?G.vis[i]:G.line[i];if(!k)return;
+  unlock();e.preventDefault();drag={from,i,k,x:e.clientX,y:e.clientY,src:hb||ls,el:null}});
+document.addEventListener('pointermove',e=>{const d=drag;if(!d)return;
+  if(!d.el){if(d.k.t==='up'||Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;
+    const r=d.src.getBoundingClientRect();d.el=document.createElement('div');d.el.className='ghost';d.el.style.width=r.width+'px';d.el.style.height=r.height+'px';d.el.innerHTML=kMarkup(d.k);document.body.append(d.el);d.src.style.opacity='.25';d.h=r.height}
+  d.el.style.left=e.clientX-d.el.offsetWidth/2+'px';d.el.style.top=e.clientY-d.h*.25+'px';
+  const i=tgt(e.clientX,e.clientY);mark(i,okDrop(d,i))});
+function endDrag(e,cancel){const d=drag;if(!d)return;drag=null;mark(-1);d.src.style.opacity='';
+  if(!d.el){if(!cancel)tap(d);return}d.el.remove();if(!cancel)drop(d,tgt(e.clientX,e.clientY))}
+document.addEventListener('pointerup',e=>endDrag(e));
+document.addEventListener('pointercancel',e=>endDrag(e,1));
 document.querySelector('.boost').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;unlock();const id=b.id;
   if(S.boost[id]>0){S.boost[id]--;if(!B[id]())S.boost[id]++;save();updateBoost()}
   else ad(()=>{if(!B[id]())S.boost[id]++;save();updateBoost()});
