@@ -42,6 +42,15 @@ Geçiş reklamı az; "Reklamsız" satın alma seçeneği var.
 | Brezilya | Brezilya Portekizcesi, Karnaval etkinliği, daha fazla ödüllü reklam noktası |
 | Türkiye/MENA | RTL arayüz, küçük APK, çark yerine kutu (kumar görüntüsü yok) |
 
+## Görsel dönemler (seviye ilerledikçe daha marjinal)
+| Dönem | Seviyeler (oyunda / demoda) | Görünüm | Yeni çoraplar |
+|---|---|---|---|
+| Sıcak Çamaşırhane | 1–30 / 1–3 | Krem duvar, ahşap mandal, raflar, yuvarlak pencere | Çizgili, puantiyeli, zikzak, kalpli, yıldızlı |
+| Neon Gece | 31–60 / 4–7 | Mor duvar, neon ip ve mandallar, ışık zinciri, boyası akan tabela | Neon leopar, holografik, dama |
+| Kozmik Çamaşırhane | 61+ / 8+ | Yıldızlı gece duvarı, kristaller, parlayan bronz mandallar | Galaksi, devre kartı, dişli |
+
+Her dönem geçişinde "Yeni dönem açıldı!" kutlaması çıkar. Ekran düzeni: üstte seviye çubuğu, günlük kutu, altın ve koleksiyon; ortada numaralı mandallı ip; solda masada çorap yığını, ortada güçlendiriciler, sağda çiftlerin top olup uçtuğu müşteri sepeti.
+
 ## MVP
 30 seviye, 1 oda, 3 güçlendirici, AppLovin MAX mediasyonu. Önce Android'de soft launch; D1 tutma %40'ın üzerindeyse iOS ile ABD'ye geç.
 
