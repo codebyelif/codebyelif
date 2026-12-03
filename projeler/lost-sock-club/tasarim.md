@@ -5,12 +5,13 @@
 **Tek cümle:** Rakun Rocco'nun çamaşırhanesinde yığından çorapları çiftleyip ipe asarak kaybolan çorapların gizemini çözersin.
 
 ## Çekirdek döngü
-1. Yığından bir çoraba dokun, çorap ipe (7 mandal) asılır.
-2. Aynı desenli iki çorap yan yana gelince top olup müşterinin sepetine uçar ("pop" anı).
-3. Yığın biterse kazanırsın. İp dolarsa kaybedersin.
+1. Tek bir çamaşır sepetinin üstünde birkaç çorap görünür. Birine dokun, ipe (7 mandal) asılır ve yerine sepetten yenisi çıkar.
+2. Aynı desenli iki çorap yan yana gelince çift olup patlar ("pop" anı).
+3. Sepet boşalırsa kazanırsın. İp dolarsa kaybedersin. Seviye ilerledikçe görünen çorap sayısı 7'den 4'e iner.
 
 ### Özgün dokunuşlar (her 10 seviyede bir yenisi)
-- **Ters çorap:** Asmadan önce bir dokunuşla düzeltilir.
+- **Baş aşağı çorap:** Asmadan önce bir dokunuşla çevrilir.
+- **Düğümlü çorap:** Başka bir çorapla düğümlüdür; ikisi birlikte asılır ve 2 boş mandal ister.
 - **Islak çorap:** İpte 2 hamle kuruyana kadar eşleşmez.
 - **Delik çorap:** İçinden saklı bir hayvancık çıkar, koleksiyon albümüne girer.
 
