@@ -3,7 +3,7 @@ Drag-and-drop sort/match core level,gameplay,must,yes,yes,S04 in the demo
 Level progression with new twists,gameplay,must,yes,yes,upside-down/knot/wet/hole
 In-level boosters (magnet shake dry),gameplay,must,yes,yes,
 Level complete reward + 2x by rewarded ad,economy,must,yes,yes,S07
-Fail offer: revive with rewarded ad,economy,must,yes,yes,S05
+Fail offer: revive with rewarded ad,economy,must,yes,yes,S05 magnet pulls 3 pairs; else restart level
 Fail offer: revive with coins,economy,must,yes,no,S05
 Lives system (5 lives + timed refill),economy,must,yes,no,S09
 Home screen hub with Play button,navigation,must,yes,no,S02
@@ -22,6 +22,9 @@ Settings (sound music language privacy),settings,should,yes,partial,language onl
 Server-side purchase validation,iap,should,yes,no,replica-backend
 Sound effects and music,polish,should,yes,no,
 Era celebration screens,meta,should,no,yes,our own twist
+5 room modes with themed panels,meta,must,no,yes,user request; painted backgrounds still CSS
+Pick any visible sock from one big pile,gameplay,must,yes,yes,user request
+Wet-sock drying jar,gameplay,should,no,yes,our own twist
 Decor room meta (spend stars),meta,could,yes,no,S12
 Limited-time weekend event,events,could,yes,no,S14
 Season pass,iap,could,yes,no,later
