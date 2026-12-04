@@ -1,0 +1,33 @@
+feature,area,priority,original,clone,notes
+Drag-and-drop sort/match core level,gameplay,must,yes,yes,S04 in the demo
+Level progression with new twists,gameplay,must,yes,yes,upside-down/knot/wet/hole
+In-level boosters (magnet shake dry),gameplay,must,yes,yes,
+Level complete reward + 2x by rewarded ad,economy,must,yes,yes,S07
+Fail offer: revive with rewarded ad,economy,must,yes,yes,S05
+Fail offer: revive with coins,economy,must,yes,no,S05
+Lives system (5 lives + timed refill),economy,must,yes,no,S09
+Home screen hub with Play button,navigation,must,yes,no,S02
+Shop with coin packs,iap,must,yes,no,S08
+Remove Ads purchase (non-consumable),iap,must,yes,no,F06
+Restore purchases,iap,must,yes,no,store requirement
+Progress saved on device,data,must,yes,partial,localStorage today
+GDPR/UMP consent before ads,legal,must,yes,partial,native only
+Tutorial for first levels and new twists,onboarding,must,yes,partial,hint text only
+Starter pack offer (one-time),iap,should,yes,no,S14
+Booster bundles,iap,should,yes,no,S08
+Level start popup with booster pick,gameplay,should,yes,no,S03
+Daily reward calendar (7 days),retention,should,yes,partial,single daily box
+Album / collection sets,meta,should,yes,partial,S11
+Settings (sound music language privacy),settings,should,yes,partial,language only
+Server-side purchase validation,iap,should,yes,no,replica-backend
+Sound effects and music,polish,should,yes,no,
+Era celebration screens,meta,should,no,yes,our own twist
+Decor room meta (spend stars),meta,could,yes,no,S12
+Limited-time weekend event,events,could,yes,no,S14
+Season pass,iap,could,yes,no,later
+Streak save with ad,retention,could,yes,no,
+Cloud save across devices,data,could,yes,no,needs accounts
+Interstitial ads (rare after level 10),ads,could,yes,no,off for no_ads buyers
+Teams and life requests,social,could,yes,skip,needs a social network and moderation
+Global leaderboards,social,could,yes,skip,needs a server; revisit after launch
+Other games' levels art characters,content,could,yes,skip,owned by their studios
