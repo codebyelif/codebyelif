@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lost Sock Club</string>
+    <string name="title_activity_main">Lost Sock Club</string>
+    <string name="package_name">com.codebyelif.lostsockclub</string>
+    <string name="custom_url_scheme">com.codebyelif.lostsockclub</string>
+</resources>
