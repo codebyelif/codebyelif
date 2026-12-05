@@ -21,6 +21,7 @@ Tarih: 2026-12-05
 | 11 | Araba Bayiliği İş Oyunu | https://www.tamindir.com/indir/araba-bayiiligi-is-oyunu/ | TR pazarı, al-sat-büyüt |
 | 12 | Cat Cafe Manager (yorum özeti) | https://vaporlens.app/app/1354830/cat_cafe_manager | holding kafe modülü için tekrar şikayeti |
 | 13 | Airline Manager 4 (Steam) | https://store.steampowered.com/app/1641650/Airline_Manager/ | holding havayolu modülü için |
+| 14 | Galeri Simülatörü, ArcGames Interactive (Google Play) | kullanıcının mağaza ekran görüntüleri, 2026-12-05 | **en yakın rakip, aynı ad.** Koyu lacivert ve altın arayüz, render araç görselleri, gerçek modellerin parodisi (Audra, Toyoka, Mazora). 12 sekme: ilanlar, mezat, banka, ekip, yatırımlar, şirket. Reklam artı ücretli hızlandırma. Vergi ve denetim, pazarlık kişilikleri görünmüyor. |
 
 Ekran görüntüsü alınmadı: tek hedef yok; mağaza sayfaları referans için yeterli.
 
