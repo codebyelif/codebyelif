@@ -241,9 +241,9 @@ export function closeDealSheet(s: SaveFile): GameEvent[] {
 
 export { AD_CAPS, adLeft } from './core';
 /** Satış kârına +%30 (seviye başına en fazla 20.000 TL). Denge testi: reklamlar toplam kazancı en fazla %60 artırır. */
-/** Reklam: satış kârına +%20 (seviye başına en fazla 12.000 TL) */
-export const X2_RATE = 0.2;
-export const x2Bonus = (s: SaveFile): TL => (s.lastSale && s.lastSale.profit > 0 ? Math.min(round1000(s.lastSale.profit * X2_RATE), 12_000 * s.player.level) : 0);
+/** Reklam: satış kârına +%30 (seviye başına en fazla 20.000 TL) */
+export const X2_RATE = 0.3;
+export const x2Bonus = (s: SaveFile): TL => (s.lastSale && s.lastSale.profit > 0 ? Math.min(round1000(s.lastSale.profit * X2_RATE), 20_000 * s.player.level) : 0);
 export const x2Title = `Satış kârına +%${X2_RATE * 100}`;
 export function claimX2Sale(s: SaveFile, today = localDate()): GameEvent[] {
   const bonus = x2Bonus(s);

@@ -265,11 +265,11 @@ describe('M2b: haber, geliştirme, görev, sandık, gün sonu', () => {
     const s = newGame(16, 0);
     s.today.sales = 2; s.today.profit = 200_000; s.today.costs = 20_000;
     endDay(s);
-    expect(s.report).toMatchObject({ day: 1, sales: 2, profit: 200_000, bonus: 25_000 }); // %15 = 27.000, seviye 1 sınırı 25.000
+    expect(s.report).toMatchObject({ day: 1, sales: 2, profit: 200_000, bonus: 30_000 }); // %20 = 36.000, seviye 1 sınırı 30.000
     expect(s.today.sales).toBe(0);
     const m = s.player.money;
     claimDayBonus(s, 'g');
-    expect(s.player.money).toBe(m + 25_000);
+    expect(s.player.money).toBe(m + 30_000);
     expect(claimDayBonus(s, 'g')).toEqual([]);
   });
   it('müşteri çağırma vitrin boşken çalışmaz, doluyken hemen bir alıcı getirir', () => {
@@ -365,12 +365,13 @@ describe('30 günlük denge simülasyonu', () => {
       expect(r.worth).toBeLessThan(750_000 * 20);
     }
   });
-  it('her gün bütün reklamları izleyen oyuncu 30 günde %25–100 daha çok kazanır (en fazla 2 kat hız)', () => {
+  it('reklam ödülleri cömert: her gün bütün reklamları izleyen oyuncu belirgin şekilde hızlı ilerler', () => {
     const gainPlain = sum(plain, 'gain'), gainAds = sum(withAds, 'gain'), bonus = sum(withAds, 'adBonus');
     const extra = (gainAds - gainPlain) / gainPlain;
     console.log('ort. 30 gün kazanç: reklamsız', Math.round(gainPlain / seeds.length), '· reklamlı', Math.round(gainAds / seeds.length), '· fark', extra.toFixed(2), '· doğrudan ödül payı', (bonus / gainPlain).toFixed(2), '· günlük reklam', (withAds.reduce((a, r) => a + r.adsPerDay, 0) / seeds.length).toFixed(1));
     expect(extra).toBeGreaterThan(0.25); // reklam gerçekten cazip
-    expect(extra).toBeLessThanOrEqual(1); // reklamsız oyun da anlamlı kalır (bileşik etki dahil)
+    // Kullanıcı kararı (2026-12-05): ödüller kısılmaz. Üst sınır yalnızca hatalı bir ödülün ekonomiyi patlatmasını yakalar.
+    expect(extra).toBeLessThanOrEqual(3);
   });
   it('sürekli faturasız satmak zararlı', () => {
     const g = { fatura: sum(honest, 'gain'), hep: sum(evader, 'gain'), bazen: sum(sometimes, 'gain') };

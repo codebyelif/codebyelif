@@ -23,7 +23,7 @@ export function Rapor() {
         <div><dt>İtibar</dt><dd class="num">{r.rep >= 0 ? '+' : '−'}{Math.abs(r.rep)}</dd></div>
       </dl>
       {r.bonus > 0 && !r.bonusClaimed && (
-        <AdButton title="Gün sonu bonusu" reward={`Net kârın %${DAY_BONUS_RATE * 100}'i: +${fmtTL(r.bonus)}`} left={adLeft(game, 'gunSonu')} cap={AD_CAPS.gunSonu} onClick={() => watchAd('gunSonu', (s) => claimDayBonus(s))} />
+        <AdButton title="Gün sonu bonusu" reward={`Net kârın %${DAY_BONUS_RATE * 100}'si: +${fmtTL(r.bonus)}`} left={adLeft(game, 'gunSonu')} cap={AD_CAPS.gunSonu} onClick={() => watchAd('gunSonu', (s) => claimDayBonus(s))} />
       )}
       {r.bonusClaimed && <p class="muted" style={{ margin: 0 }}>Bonus kasaya girdi.</p>}
       {r.events.map((e) => <p key={e} class="toast toast--warn" style={{ margin: 0 }}>{e}</p>)}

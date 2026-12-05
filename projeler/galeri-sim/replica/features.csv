@@ -36,7 +36,7 @@ Günlük görevler,engagement,must,no,yes,M2b: günde 3 görev; ödül seviyeyle
 Giriş serisi ödülleri,engagement,should,no,no,
 Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,yes,M2b: 7 adım; oynadıkça geçer; atlanabilir
 Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
-Ödüllü reklam: satış kârına +%20,ads,must,yes,partial,günlük limitli; 2x / +%50 / +%30 denge testinde fazla geldi; test reklamı; gerçek ağ M3
+Ödüllü reklam: satış kârına +%30,ads,must,yes,partial,günlük limitli; test reklamı; gerçek ağ M3
 Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,yes,M2a: ücretsiz ekspertiz 3/gün
 Ödüllü reklam: tamir süresini atla,ads,must,yes,yes,M2a: 3/gün
 Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
