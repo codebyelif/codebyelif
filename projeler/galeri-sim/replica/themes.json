@@ -1,0 +1,21 @@
+{
+  "_about": "Galeri/araba ticareti oyunları için temalar (EN + TR).",
+  "request_patterns": ["\\bi wish\\b","\\bplease (add|make|fix)\\b","\\bwould be (nice|great|good|cool|awesome)\\b","\\bwould love\\b","\\bneeds? (a|an|the|to|more)\\b","\\badd (more|a|an)\\b","\\bif only\\b","\\bshould (add|be able|have)\\b","\\bkeşke\\b","\\beklen(se|sin)\\b","\\bekley(in|ebilir)\\b","\\bgelsin\\b","\\bolsa\\b","\\blütfen\\b"],
+  "themes": [
+    {"id":"forced_ads","label":"Reklam bombardımanı / zorunlu reklam","kind":"complaint","patterns":["\\bads\\b","\\bad every\\b","\\badvert","\\bcommercials?\\b","\\breklam"]},
+    {"id":"rewarded","label":"Ödüllü reklam ve ödüller","kind":"request","patterns":["\\breward","\\bwatch (an |a )?(ad|video)","\\bfree (money|cash|coins)\\b","\\bödül","\\bizle"]},
+    {"id":"iap","label":"Pahalı satın almalar / öde-kazan","kind":"complaint","patterns":["\\bpay to win\\b","\\bp2w\\b","\\bexpensive\\b","\\boverpriced\\b","\\bpurchase","\\bpaid\\b","\\bmoney grab\\b","\\bcash grab\\b","\\bno ads\\b","\\bremove ads\\b","\\bpara (ver|öde)","\\bsatın al"]},
+    {"id":"bugs","label":"Hatalar, çökme, donma","kind":"complaint","patterns":["\\bcrash","\\bbugs?\\b","\\bbuggy\\b","\\bglitch","\\bfreez","\\bbroken\\b","\\bnot working\\b","\\bdoesn'?t work\\b","\\bstuck\\b","\\bhata","\\bbug\\b","\\bdonuyor","\\bçöküyor","\\bkapanıyor","\\btakılı"]},
+    {"id":"saves","label":"Kayıt / ilerleme kaybı","kind":"complaint","patterns":["\\bprogress\\b","\\bsave(s|d)?\\b","\\breset\\b","\\blost (my|all|everything)\\b","\\bstart(ed)? over\\b","\\bdisappear","\\bkayıt","\\bsıfırla","\\bilerleme"]},
+    {"id":"performance","label":"Kasma, yavaşlık, ısınma","kind":"complaint","patterns":["\\blag","\\bslow\\b","\\bloading\\b","\\bfps\\b","\\bbattery\\b","\\boverheat","\\bkasıyor","\\bkasma","\\byavaş","\\bısın"]},
+    {"id":"grind","label":"Tekrar / sıkıcılık / grind","kind":"complaint","patterns":["\\brepetitive\\b","\\bboring\\b","\\bgrind","\\bsame thing\\b","\\bnothing to do\\b","\\bgets old\\b","\\bsıkıcı","\\btekrar","\\bsıkıl"]},
+    {"id":"economy","label":"Ekonomi dengesi: para, fiyat, kâr","kind":"complaint","patterns":["\\bmoney\\b","\\bprofit\\b","\\bprices?\\b","\\btoo (hard|expensive)\\b","\\bcan'?t afford\\b","\\bbank\\b","\\bloan\\b","\\btax(es)?\\b","\\bpara\\b","\\bkâr|\\bkar\\b","\\bfiyat","\\bvergi","\\bkredi"]},
+    {"id":"haggle","label":"Pazarlık ve müşteriler","kind":"request","patterns":["\\bnegotiat","\\bhaggl","\\bbargain","\\bcustomers?\\b","\\bbuyers?\\b","\\bsellers?\\b","\\boffers?\\b","\\bpazarlık","\\bmüşteri","\\bteklif"]},
+    {"id":"cars","label":"Araç çeşitliliği ve içerik","kind":"request","patterns":["\\bmore cars\\b","\\bnew cars\\b","\\bcar variety\\b","\\bmore (vehicles|content|maps|missions)\\b","\\bupdate\\b","\\bdaha fazla araba","\\byeni araba","\\baraç ekle","\\bgüncelleme"]},
+    {"id":"repair","label":"Tamir, boya, modifiye","kind":"request","patterns":["\\brepair","\\bfix (the )?cars?\\b","\\bpaint","\\bmods?\\b","\\bmodif","\\bcustomi[sz]","\\bparts?\\b","\\btamir","\\bboya","\\bmodifiye","\\bparça"]},
+    {"id":"driving","label":"Sürüş ve kontroller","kind":"complaint","patterns":["\\bcontrols?\\b","\\bsteering\\b","\\bdriving\\b","\\bcamera\\b","\\bjoystick\\b","\\bkontrol","\\bdireksiyon","\\bsürüş","\\bkamera"]},
+    {"id":"language","label":"Dil ve çeviri","kind":"request","patterns":["\\btranslat","\\blanguage\\b","\\benglish\\b","\\bturkish\\b","\\btürkçe","\\bdil\\b","\\bçeviri"]},
+    {"id":"multiplayer","label":"Çok oyunculu / arkadaşlarla","kind":"request","patterns":["\\bmultiplayer\\b","\\bonline\\b","\\bfriends?\\b","\\bçok oyunculu","\\barkadaş"]},
+    {"id":"offline","label":"İnternetsiz oynama","kind":"request","patterns":["\\boffline\\b","\\bwi-?fi\\b","\\binternet\\b","\\binternetsiz","\\bçevrimdışı"]}
+  ]
+}

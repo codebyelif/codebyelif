@@ -150,7 +150,7 @@ Hedef: oyuncu günde gönüllü olarak 10+ reklam izlesin. Bunu zorlayarak deği
 
 ## Özellik matrisi
 
-`features.csv` dosyasında. Must: 26, should: 21, could: 9, skip: 5. Toplam 56 satırın 32'si türde olmayan özgün eklemelerimiz.
+`features.csv` dosyasında. Must: 30, should: 27, could: 8, skip: 5. 65 satırın 41'i türde olmayan özgün eklememiz (9'u yorum analizinden: fixes.md).
 
 ## Kapsam dışı
 

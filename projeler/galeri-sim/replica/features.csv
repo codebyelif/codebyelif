@@ -47,7 +47,7 @@ Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,s
 Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,no,hedef: gönüllü 10+/gün
 Zorunlu geçiş reklamı yok,ads,must,no,no,türün 1 numaralı şikayeti
 Reklam / veri izni (KVKK / GDPR),ads,must,no,no,
-Reklamsız VIP paketi (ödüller reklamsız),iap,could,yes,no,
+Reklamsız VIP paketi (ödüller reklamsız),iap,should,yes,no,gerçekten reklamsız olmalı – fixes.md #1
 Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,no,kayıp kayıt şikayetine çözüm
 Çevrimdışı oynanabilirlik (PWA),platform,must,no,no,
 Android paketi (Capacitor),platform,should,no,no,
@@ -60,3 +60,12 @@ Gerçek araba markaları ve logoları,content,could,yes,skip,marka hakkı; uydur
 Gerçek ilan sitesi markası,content,could,no,skip,oyun içi uydurma ilan uygulaması
 Çok oyunculu ticaret,multiplayer,could,no,skip,kapsam dışı
 Lisanslı müzik,audio,could,yes,skip,lisans
+Temel eylemler (taşıma / satış / yıkama) asla reklama bağlı değil,ads,must,no,no,fixes.md #1 – 106 yorum
+Ödüllü reklam ≤30 sn ve ödül önceden net,ads,must,no,no,fixes.md #1
+Biriktirilebilir ödüller (çark hakkı / jeton),ads,should,no,no,fixes.md reklam tablosu
+Haftalık görevler,engagement,should,no,no,fixes.md eksik #3 (ince)
+Oyun sonu: koleksiyon garajı + sınırsız seviye,progression,should,no,no,fixes.md #4
+Müşteri geliş göstergesi; müşteri parayla satılmaz,sales,should,no,no,fixes.md #7
+Taşmayan para tipi (büyük sayılar),save,must,no,no,fixes.md #2 – -2.147.000 hatası
+Düşük güç: 30 fps sınırı + arka planda durma,performance,should,no,no,fixes.md #8
+Bekleme süreleri kısa; reklamsız da adil,economy,must,no,no,fixes.md #6
