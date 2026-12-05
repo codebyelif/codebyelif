@@ -1,0 +1,128 @@
+/* Galeri simülatörü: arayüz parçaları (primitives). tokens.css'ten sonra yüklenir.
+   Oyunda aynen kullanılır; ham renk yok, yalnızca var(--c-*). */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--c-bg);color:var(--c-text);font:var(--t-base);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+:focus-visible{outline:2px solid var(--c-info);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 18px;border-radius:var(--r-md);border:1px solid transparent;font:700 15px/1 var(--font-sans);cursor:pointer;transition:transform var(--m-fast) var(--m-ease),background var(--m-fast);text-decoration:none;color:var(--c-text);background:var(--c-surface-2)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn--primary{background:var(--c-accent);color:var(--c-on-accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.btn--secondary{background:var(--c-bg);border-color:var(--c-border-input)}
+.btn--ghost{background:transparent}
+.btn--danger{background:var(--c-danger);color:var(--c-on-danger)}
+.btn--sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn[aria-busy=true]::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* RewardAdButton: ödül her zaman önce yazılır */
+.ad{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 6px;border-radius:var(--r-md);border:2px solid var(--c-info);background:var(--c-bg);color:var(--c-text);font:var(--t-sm);cursor:pointer;text-align:left}
+.ad__play{width:38px;height:38px;border-radius:var(--r-sm);background:var(--c-info);display:grid;place-items:center}
+.ad__play svg{fill:var(--c-on-info)}
+.ad__reward{display:block;font:700 16px/1.1 var(--font-sans);color:var(--c-success)}
+.ad__left{font:var(--t-xs);color:var(--c-text-muted);white-space:nowrap}
+.ad[disabled]{border-color:var(--c-border);cursor:not-allowed}
+.ad[disabled] .ad__play{background:var(--c-surface-2)}
+.ad[disabled] .ad__play svg{fill:var(--c-text-muted)}
+.ad[disabled] .ad__reward{color:var(--c-text-muted)}
+
+/* MoneyDisplay + üst bar */
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:var(--topbar);padding:8px 16px;background:var(--c-asphalt);color:var(--c-on-asphalt)}
+.money{font:var(--t-xl);letter-spacing:.01em;color:var(--c-accent);white-space:nowrap}
+.money--big{font:var(--t-display)}
+.delta{font:700 14px/1 var(--font-sans);white-space:nowrap}
+.delta--up{color:var(--c-success)}
+.delta--down{color:var(--c-danger)}
+.topbar .delta--up{color:var(--c-accent)}
+
+/* StatBar */
+.stat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font:var(--t-xs)}
+.stat__track{height:10px;border-radius:var(--r-pill);background:var(--c-surface-2);overflow:hidden}
+.stat__fill{height:100%;border-radius:inherit;background:var(--c-success);transition:width var(--m-base) var(--m-ease)}
+.stat--warn .stat__fill{background:var(--c-accent)}
+.stat--bad .stat__fill{background:var(--c-danger)}
+.topbar .stat__track{background:rgba(255,255,255,.16)}
+
+/* Card + CarCard */
+.card{background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--r-lg);box-shadow:var(--sh-card);padding:16px}
+.car-card{display:grid;gap:8px;padding:12px;cursor:pointer}
+.car-card__art{background:var(--c-surface);border-radius:var(--r-md);aspect-ratio:16/7;display:grid;place-items:end center;overflow:hidden}
+.car-card__art svg{width:100%;height:auto}
+.car-card__row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.car-card__title{font:var(--t-lg)}
+.car-card__meta{font:var(--t-sm);color:var(--c-text-muted)}
+.car-card[aria-selected=true]{outline:3px solid var(--c-info)}
+.car-card--sold{opacity:.6}
+
+/* Badge, Plate, PriceTag */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--r-pill);font:var(--t-xs);background:var(--c-surface-2);color:var(--c-text);white-space:nowrap}
+.badge--b{background:var(--c-info);color:var(--c-on-info)}
+.badge--d{background:var(--c-danger);color:var(--c-on-danger)}
+.badge--rare{background:var(--c-accent);color:var(--c-on-accent)}
+.plate{display:inline-flex;align-items:stretch;border:2px solid #17191c;border-radius:4px;background:#fff;color:#17191c;font:700 13px/1 var(--font-sans);letter-spacing:.06em;overflow:hidden;white-space:nowrap}
+.plate b{background:#1f4fb4;color:#fff;font-size:9px;padding:6px 4px 2px;display:flex;align-items:flex-end}
+.plate span{padding:5px 7px}
+.tag{display:inline-grid;justify-items:center;padding:6px 12px 8px;background:var(--c-accent);color:var(--c-on-accent);border-radius:4px;transform:rotate(-2deg);box-shadow:var(--sh-card)}
+.tag small{font:800 10px/1 var(--font-sans);letter-spacing:.12em}
+.tag strong{font:var(--t-xl);font-weight:400;white-space:nowrap}
+
+/* PartDiagram lejantı */
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font:var(--t-xs);color:var(--c-text-muted)}
+.legend i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font:800 11px/1 var(--font-sans);font-style:normal;margin-right:4px;vertical-align:-4px}
+
+/* OfferSlider + MoodMeter */
+.offer{display:grid;gap:10px}
+.offer input[type=range]{width:100%;height:var(--tap);background:transparent;accent-color:var(--c-info);margin:0}
+.offer__value{font:var(--t-xl);white-space:nowrap}
+.mood{display:flex;gap:4px}
+.mood span{flex:1;height:8px;border-radius:2px;background:var(--c-surface-2)}
+.mood span.on{background:var(--c-success)}
+.mood--low span.on{background:var(--c-danger)}
+
+/* DialogueBubble */
+.bubble{position:relative;max-width:34ch;padding:10px 14px;border-radius:var(--r-lg);background:var(--c-surface);font:var(--t-base)}
+.bubble--npc{border-bottom-left-radius:4px}
+.bubble--me{margin-left:auto;background:var(--c-info);color:var(--c-on-info);border-bottom-right-radius:4px}
+.bubble__who{display:block;font:var(--t-xs);color:var(--c-text-muted);margin-bottom:2px}
+.bubble--typing::after{content:"…";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+
+/* Modal */
+.scrim{position:fixed;inset:0;background:rgba(10,11,13,.55);display:grid;place-items:end center;padding:16px;z-index:50}
+.scrim[hidden]{display:none}
+.modal{width:min(100%,440px);background:var(--c-bg);border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:20px;display:grid;gap:12px}
+.modal__title{font:var(--t-xl);margin:0}
+@media(min-width:600px){.scrim{place-items:center}}
+
+/* Toast */
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-md);background:var(--c-asphalt);color:var(--c-on-asphalt);font:var(--t-sm);box-shadow:var(--sh-pop);border-left:6px solid var(--c-success)}
+.toast--warn{border-left-color:var(--c-accent)}
+.toast--bad{border-left-color:var(--c-danger)}
+
+/* BottomNav */
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--bottomnav);background:var(--c-asphalt);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.nav button{position:relative;display:grid;place-items:center;align-content:center;gap:2px;background:none;border:0;color:rgba(244,244,241,.7);font:700 11px/1 var(--font-sans);cursor:pointer}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--c-accent)}
+.nav .dot{position:absolute;top:8px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--c-danger);color:var(--c-on-danger);font:800 10px/16px var(--font-sans)}
+
+/* ProgressTimer */
+.timer{display:grid;gap:6px;font:var(--t-sm)}
+.timer__track{height:14px;border-radius:var(--r-pill);background:var(--c-surface-2);overflow:hidden}
+.timer__fill{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--c-accent) 0 10px,color-mix(in srgb,var(--c-accent) 75%,#000) 10px 20px)}
+.timer--done .timer__fill{background:var(--c-success)}
+
+/* UpgradeCard / StaffCard / BusinessCard */
+.upg{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.upg__icon{grid-row:span 3;width:56px;height:56px;border-radius:var(--r-md);background:var(--c-surface);display:grid;place-items:center;font:var(--t-xl)}
+.upg__name{font:var(--t-lg)}
+.upg__lv{font:var(--t-xs);color:var(--c-text-muted)}
+.upg--locked{opacity:.55}
+.pips{display:flex;gap:3px}
+.pips i{width:14px;height:6px;border-radius:2px;background:var(--c-surface-2)}
+.pips i.on{background:var(--c-info)}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -121,7 +121,7 @@ Save        version, money, reputation, xp, level, day, clock, city, flags, last
             kanıt: S03, S20; güven: yüksek
 CarModel    id, brand (uydurma), name, segment, body, yearRange, basePrice, popularity
             kanıt: kaynak 1-3 araç listeleri; güven: yüksek
-Car         id, modelId, year, km, realKm, color, fuel, gear, parts{16 parça: orijinal|boyalı|değişen|hasarlı},
+Car         id, modelId, year, km, realKm, color, fuel, gear, parts{13 parça: orijinal|boyalı|değişen|hasarlı},
             mechanical (0-100), tramer (TL), hiddenIssues[], status (ilan|stok|vitrin|satıldı),
             boughtPrice, spent, askPrice
             kanıt: S05 S06 S09; güven: yüksek

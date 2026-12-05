@@ -62,7 +62,7 @@ interface SaveFile {
   iap:      { vip: boolean }
   meta:     { createdAt; updatedAt; lastSeenAt; tutorialStep }
 }
-Car = { id, modelId, year, km, realKm, color, fuel, gear, parts: PartState[16],
+Car = { id, modelId, year, km, realKm, color, fuel, gear, parts: PartState[13],
         mech /*0-100*/, tramer: TL, hidden: Issue[], status, boughtFor: TL, spent: TL, ask: TL, rolledBack: boolean }
 ```
 

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeri tasarım sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+/* VOICE oyun: güneşli, samimi, mahalle galerisi; şakacı ama okunaklı
+   IDEA asfalt bir galeri parkı: flama ipi, beyaz park çizgileri, camda sarı SATILIK kartı, mavi şeritli plaka
+   PICTURE oyunun ana ekranı (S03) gerçek parçalarla: üst bar, park yerinde üç araç, alt menü
+   COLOUR asfalt antrasit baskın, beyaz paneller destek, satılık sarısı keskin vurgu; plaka mavisi etkileşim
+   TYPE Anton (tabela harfi) fiyat ve başlıkta + Manrope metinde
+   LAYOUT üstte küçük başlık, altında tam genişlik oyun ekranı; sonra renk, yazı, parça ve araç bölümleri */
+.wrap{max-width:var(--max);margin:0 auto;padding-inline:max(16px,4vw)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding-top:28px;padding-bottom:16px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 var(--font-display);margin:0;letter-spacing:.01em}
+.lead{margin:6px 0 0;color:var(--c-text-muted);max-width:60ch}
+.sample{font:var(--t-xs);color:var(--c-text-muted)}
+.game{border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-pop);background:var(--c-asphalt)}
+.hud{justify-content:space-between}
+.hud .stat{width:min(220px,40vw);color:var(--c-on-asphalt)}
+.clock{font:var(--t-sm);opacity:.85;white-space:nowrap}
+.lot{position:relative;min-height:clamp(210px,27vw,300px);background:linear-gradient(#3a3e45,var(--c-asphalt) 38%);overflow:hidden}
+.lot>svg.flags{position:absolute;inset:0 0 auto 0;width:100%;height:70px}
+.lot .board{position:absolute;left:max(16px,3vw);top:54px;padding:6px 14px;background:#17191c;color:#ffc928;font:400 clamp(18px,2.6vw,26px)/1 var(--font-display);letter-spacing:.04em;border:3px solid #ffc928;border-radius:4px}
+.lot .board small{display:block;font:700 10px/1.4 var(--font-sans);color:#f4f4f1;letter-spacing:.12em}
+.bays{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 2vw 8px;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 3px),rgba(244,244,241,.75) calc(33.33% - 3px) 33.33%)}
+.bays>div{padding:0 2%}
+.bays svg{width:100%;height:auto;display:block}
+.nav{border-radius:0}
+section{padding-block:clamp(28px,4vw,48px)}
+h2{font:400 28px/1.1 var(--font-display);margin:0 0 6px;letter-spacing:.01em}
+h3{font:var(--t-lg);margin:0 0 12px}
+.note{margin:0 0 18px;color:var(--c-text-muted);max-width:68ch}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border:1px solid var(--c-border);border-radius:var(--r-md);overflow:hidden;background:var(--c-bg)}
+.sw i{display:block;height:56px;border-bottom:1px solid var(--c-border)}
+.sw div{padding:8px 10px;font:var(--t-xs)}
+.sw b{display:block;font:700 14px/1.3 var(--font-sans)}
+.sw span{color:var(--c-text-muted)}
+.types{display:grid;gap:10px}
+.types div{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:baseline;border-bottom:1px solid var(--c-border);padding-bottom:10px}
+.types code{font:var(--t-xs);color:var(--c-text-muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.parts{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+.parts svg{width:120px;height:auto}
+.talk{display:grid;gap:8px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.cars figure{margin:0;background:var(--c-surface);border-radius:var(--r-md);padding:8px 8px 10px}
+.cars figcaption{font:var(--t-sm);color:var(--c-text-muted);padding:0 4px}
+.check{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);font:var(--t-sm)}
+.check input{width:20px;height:20px;accent-color:var(--c-info)}
+footer{padding-block:24px 40px;color:var(--c-text-muted);font:var(--t-sm)}
+@media(max-width:600px){.hud .stat{width:100%}.bays{grid-template-columns:repeat(2,minmax(0,1fr));background:repeating-linear-gradient(90deg,transparent 0 calc(50% - 3px),rgba(244,244,241,.75) calc(50% - 3px) 50%)}.bays>div:nth-child(3){display:none}.parts{grid-template-columns:96px 1fr}.parts svg{width:96px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3zM9 20v-6h6v6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M15 4a5 5 0 0 0-4.6 6.9L4 17.3 6.7 20l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-7M11 20V6M17 20v-10M3 20h18"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 3 6 5.5S10 7 12 7c2 0 6-.5 6-1.5S14 3 12 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+</svg>
+
+<header class="wrap head">
+  <div>
+    <h1>Galeri tasarım sistemi</h1>
+    <p class="lead">Oyunun renkleri, yazıları, arayüz parçaları ve araç çizimleri. Hepsi özgün; açık ve koyu temada çalışır.</p>
+  </div>
+  <span class="sample">Fiyatlar, isimler ve araçlar örnektir.</span>
+</header>
+
+<div class="wrap">
+  <div class="game" aria-label="Ana ekran örneği (S03)">
+    <div class="topbar hud">
+      <div class="row"><span class="money num" id="hudMoney">1.250.000 TL</span><span class="delta delta--up num">+42.000</span></div>
+      <div class="stat"><span>İtibar</span><div class="stat__track"><div class="stat__fill" style="width:62%"></div></div><span class="num">62</span></div>
+      <span class="clock">Gün 12 · 14:30</span>
+    </div>
+    <div class="lot" id="lot">
+      <svg class="flags" id="flags" aria-hidden="true"></svg>
+      <div class="board">OTO GALERİ<small>ALINIR · SATILIR · TAKAS</small></div>
+      <div class="bays" id="bays"></div>
+    </div>
+    <nav class="nav" aria-label="Ana menü">
+      <button aria-current="page"><svg><use href="#i-home"/></svg>Galeri</button>
+      <button><svg><use href="#i-search"/></svg>İlanlar</button>
+      <button><svg><use href="#i-wrench"/></svg>Garaj</button>
+      <button><svg><use href="#i-chart"/></svg>Finans</button>
+      <button><svg><use href="#i-gift"/></svg>Hediye<span class="dot">3</span></button>
+    </nav>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>Renkler</h2>
+  <p class="note">Roller sabit, değerler değişebilir. Sarı yalnızca dolgu olarak kullanılır, metin olarak asla; etkileşim ve odak plaka mavisiyle gösterilir. Açık ve koyu temada 18 metin çiftinin hepsi WCAG AA'yı geçer.</p>
+  <div class="swatches" id="swatches"></div>
+</section>
+
+<section class="wrap">
+  <h2>Yazı</h2>
+  <p class="note">Anton tabela harfi: fiyat, para, başlık. Manrope: geri kalan her şey. İkisi de Türkçe karakterleri (ğ, ş, ı, İ) destekler; oyunda yerel dosya olarak gömülür.</p>
+  <div class="types">
+    <div><code>display 44</code><span style="font:var(--t-display)">485.000 TL</span></div>
+    <div><code>xl 28</code><span style="font:var(--t-xl)">Gün sonu raporu</span></div>
+    <div><code>lg 20</code><span style="font:var(--t-lg)">2015 model sedan, 148.000 km</span></div>
+    <div><code>base 16</code><span style="font:var(--t-base)">Sol ön kapı boyalı, tramer kaydı 12.400 TL. Ekspertiz yaptırmadan alma.</span></div>
+    <div><code>sm 14</code><span style="font:var(--t-sm)">Satıcı: Kemal Usta · pazarlıkçı</span></div>
+    <div><code>xs 13</code><span style="font:var(--t-xs)">Kalan hak 2/3</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Arayüz parçaları</h2>
+  <p class="note">Her parça tüm durumlarıyla. Oyun ekranları yalnızca bunlardan kurulur.</p>
+  <div class="grid">
+    <div class="card"><h3>Buton</h3><div class="row">
+      <button class="btn btn--primary">Satın al</button><button class="btn btn--secondary">Ekspertiz</button>
+      <button class="btn btn--ghost">Vazgeç</button><button class="btn btn--danger">Cezayı öde</button>
+      <button class="btn btn--primary" disabled>Para yetmiyor</button><button class="btn btn--secondary" aria-busy="true">Kaydediliyor</button>
+    </div></div>
+
+    <div class="card"><h3>Ödüllü reklam butonu</h3><div class="stack">
+      <button class="ad"><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>2x satış kârı<span class="ad__reward num">+42.000 TL</span></span><span class="ad__left">2/3 hak</span></button>
+      <button class="ad"><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>Ekspertiz ipucu<span class="ad__reward">Gizli kusuru göster</span></span><span class="ad__left">3/3 hak</span></button>
+      <button class="ad" disabled><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>Tamiri bitir<span class="ad__reward">Bugünlük hak bitti</span></span><span class="ad__left">0/3</span></button>
+      <button class="ad" disabled><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>Müşteri çağır<span class="ad__reward">Şu an reklam yok, oyun devam ediyor</span></span><span class="ad__left">—</span></button>
+    </div></div>
+
+    <div class="card"><h3>Para ve göstergeler</h3><div class="stack">
+      <div class="topbar" style="border-radius:var(--r-md)"><span class="money num">1.250.000 TL</span><span class="delta delta--up num">+42.000</span></div>
+      <div class="row"><span class="money num" style="color:var(--c-text)">485.000 TL</span><span class="delta delta--down num">−18.500</span></div>
+      <div class="stat"><span>İtibar</span><div class="stat__track"><div class="stat__fill" style="width:62%"></div></div><span class="num">62</span></div>
+      <div class="stat stat--warn"><span>Ruh hali</span><div class="stat__track"><div class="stat__fill" style="width:38%"></div></div><span class="num">38</span></div>
+      <div class="stat stat--bad"><span>Denetim riski</span><div class="stat__track"><div class="stat__fill" style="width:44%"></div></div><span class="num">%44</span></div>
+    </div></div>
+
+    <div class="card car-card" tabindex="0" aria-selected="true">
+      <div class="car-card__art" id="cardArt"></div>
+      <div class="car-card__row"><span class="car-card__title">Vela Sedan 1.6</span><span class="plate"><b>TR</b><span>34 GLR 2015</span></span></div>
+      <div class="car-card__meta num">2015 · 148.000 km · Benzin · Manuel</div>
+      <div class="car-card__row"><span class="badge badge--b">2 boyalı</span><span class="badge badge--d">1 değişen</span><span class="badge">Tramer 12.400 TL</span></div>
+      <div class="car-card__row" style="justify-content:space-between"><span class="tag"><small>SATILIK</small><strong class="num">485.000</strong></span><span class="sample">Satıcı: Kemal Usta</span></div>
+    </div>
+
+    <div class="card"><h3>Ekspertiz şeması</h3><div class="parts">
+      <div id="parts"></div>
+      <div class="stack"><div class="legend"><span><i style="background:var(--c-surface-2)"></i>Orijinal</span><span><i style="background:var(--c-info);color:var(--c-on-info)">B</i>Boyalı</span><span><i style="background:var(--c-danger);color:var(--c-on-danger)">D</i>Değişen</span><span><i style="background:var(--c-accent);color:var(--c-on-accent)">H</i>Hasarlı</span><span><i style="background:var(--c-surface);border:1px dashed var(--c-border-input)">?</i>Bilinmiyor</span></div>
+      <p class="sample" style="margin:0">Renk tek başına anlam taşımaz; her durumun harfi var. Parçaya dokununca adı görünür.</p></div>
+    </div></div>
+
+    <div class="card"><h3>Pazarlık</h3><div class="offer">
+      <div class="talk" id="talk"></div>
+      <div class="row" style="justify-content:space-between"><span class="sample">Senin teklifin</span><span class="offer__value num" id="offerVal"></span></div>
+      <input type="range" id="offer" min="350000" max="560000" step="1000" value="430000" aria-label="Teklif tutarı">
+      <div class="stat"><span>Ruh hali</span><div class="mood" id="mood" style="width:100%"></div><span class="num" id="moodN"></span></div>
+      <div class="row"><button class="btn btn--primary" id="bid">Teklif ver</button><button class="btn btn--ghost" id="tea">Çay ikram et</button><button class="btn btn--ghost" id="reset">Baştan</button></div>
+      <p class="sample" style="margin:0">Mimarideki formül canlı çalışıyor: pazarlıkçı satıcı, görünen değer 450.000 TL, sabır 6 tur.</p>
+    </div></div>
+
+    <div class="card"><h3>Tamir sayacı</h3><div class="stack">
+      <div class="timer" id="timer"><div class="row" style="justify-content:space-between"><span>Boya · sol ön kapı</span><span class="num" id="tLeft">0:08</span></div><div class="timer__track"><div class="timer__fill" id="tFill"></div></div></div>
+      <div class="timer timer--done"><div class="row" style="justify-content:space-between"><span>Motor bakımı</span><span>Bitti</span></div><div class="timer__track"><div class="timer__fill" style="width:100%"></div></div></div>
+      <button class="ad"><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>Tamiri bitir<span class="ad__reward">Hemen teslim al</span></span><span class="ad__left">1/3 hak</span></button>
+    </div></div>
+
+    <div class="card"><h3>Bildirim ve pencere</h3><div class="stack">
+      <div class="toast" role="status">Araç satıldı · <b class="num">+63.000 TL</b> kâr</div>
+      <div class="toast toast--warn" role="status">Kur şoku: ikinci el fiyatları 3 gün yükseliyor</div>
+      <div class="toast toast--bad" role="status">Müşteri şikayeti: kilometre tutmuyor, itibar −15</div>
+      <button class="btn btn--secondary" id="openModal">Denetim penceresini aç</button>
+    </div></div>
+
+    <div class="card"><h3>Geliştirme ve personel</h3><div class="stack">
+      <div class="upg"><span class="upg__icon"><svg width="28" height="28" style="fill:none;stroke:currentColor;stroke-width:2"><use href="#i-wrench"/></svg></span><span class="upg__name">Lift</span><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><button class="btn btn--primary btn--sm num">Yükselt · 120.000 TL</button></div>
+      <div class="upg"><span class="upg__icon">R</span><span class="upg__name">Usta Rıza</span><span class="upg__lv">Seviye 3 · tamir %15 hızlı · maaş 2.400 TL/gün</span><button class="btn btn--secondary btn--sm">Eğitime gönder</button></div>
+      <div class="upg upg--locked"><span class="upg__icon">B</span><span class="upg__name">Boya kabini</span><span class="upg__lv">Seviye 10'da açılır</span><button class="btn btn--sm" disabled>Kilitli</button></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Araç çizimleri</h2>
+  <p class="note">6 gövde × 10 renk, her biri kirli ve hasarlı olabilir. Markalar uydurma; hiçbir gerçek modele benzemez. Işık sol üstten gelir: gövde, alt gölge düzlemi, üst parlak kenar.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn btn--secondary" id="reroll">Renkleri karıştır</button><label class="check"><input type="checkbox" id="dirt">Kirli</label><label class="check"><input type="checkbox" id="dmg">Hasarlı</label></div>
+  <div class="cars" id="cars"></div>
+</section>
+
+<footer class="wrap">Tasarım token'ları: <code>replica/design/tokens.json</code> · CSS: <code>design/tokens.css</code>, <code>design/ui.css</code> · Araçlar: <code>design/car.js</code></footer>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 class="modal__title" id="mTitle">Maliye denetimi</h2>
+    <p style="margin:0">Faturasız 3 satış tespit edildi. Kaçan vergi 42.000 TL, ceza iki katı.</p>
+    <span class="money num" style="color:var(--c-danger)">84.000 TL</span>
+    <button class="ad"><span class="ad__play"><svg width="20" height="20"><use href="#i-play"/></svg></span><span>Avukat tut<span class="ad__reward num">Ceza −42.000 TL</span></span><span class="ad__left">1/1 hak</span></button>
+    <div class="row"><button class="btn btn--danger" id="pay">Cezayı öde</button><button class="btn btn--ghost" id="close">Kapat</button></div>
+  </div>
+</div>
+
+<script src="car.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => new Intl.NumberFormat('tr-TR').format(Math.round(n));
+  const { carSVG, partDiagram, BODIES, COLORS, rng } = window.CarArt;
+
+  // Sahne: park yerindeki araçlar ve flama ipi
+  $('bays').innerHTML = [['sedan', '#c4302b', '485.000'], ['suv', '#f4f4f2', '1,2 M'], ['hatch', '#23396b', '312.000']]
+    .map(([b, c, p], i) => `<div>${carSVG({ body: b, color: c, price: p, seed: i + 3 })}</div>`).join('');
+  const flags = $('flags');
+  const drawFlags = () => {
+    const W = flags.clientWidth, cols = ['#d23a2e', '#ffc928', '#1f4fb4', '#f4f4f1', '#2f8a57'];
+    const n = Math.max(8, Math.round(W / 34)), sag = 26;
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * W / n, y = 8 + sag * 4 * (x / W) * (1 - x / W);
+      d += `<path d="M${(x - 11).toFixed(1)},${(y - 1).toFixed(1)}L${(x + 11).toFixed(1)},${(y + 1).toFixed(1)}L${x.toFixed(1)},${(y + 22).toFixed(1)}Z" fill="${cols[i % 5]}"/>`;
+    }
+    flags.innerHTML = `<path d="M0,8Q${W / 2},${8 + sag * 2} ${W},8" fill="none" stroke="#c9ccd1" stroke-width="1.5"/>` + d;
+  };
+  const flagObs = new ResizeObserver(drawFlags); flagObs.observe(flags);
+
+  // Renk örnekleri, CSS değişkenlerinden canlı okunur
+  const roles = [['bg', 'Zemin'], ['surface', 'Yüzey'], ['surface-2', 'Yüzey 2'], ['border', 'Kenar'], ['border-input', 'Giriş kenarı'], ['text', 'Metin'], ['text-muted', 'Soluk metin'],
+    ['accent', 'Satılık sarısı · birincil buton'], ['info', 'Plaka mavisi · odak, reklam'], ['success', 'Para yeşili · kâr'], ['danger', 'Tehlike · ceza, değişen'], ['asphalt', 'Asfalt · üst bar, menü']];
+  const drawSw = () => {
+    const cs = getComputedStyle(document.documentElement);
+    $('swatches').innerHTML = roles.map(([k, l]) => { const v = cs.getPropertyValue('--c-' + k).trim(); return `<div class="sw"><i style="background:${v}"></i><div><b>${l.split(' · ')[0]}</b><span>${k} · ${v}</span>${l.includes('·') ? `<br><span>${l.split(' · ')[1]}</span>` : ''}</div></div>`; }).join('');
+  };
+  drawSw();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawSw);
+  const themeObs = new MutationObserver(drawSw); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  $('cardArt').innerHTML = carSVG({ body: 'sedan', color: '#b9bec6', seed: 11 });
+  $('parts').innerHTML = partDiagram({ solOnKapi: 'b', kaput: 'b', sagArkaCamurluk: 'd', onTampon: 'h', bagaj: '?' });
+
+  // Pazarlık: karşı teklif = S + (A − S)(1 − n/P)^1.5
+  const V = 450000, A = Math.round(V * 1.18 / 1000) * 1000, S = Math.round(V * 0.92 / 1000) * 1000, P = 6;
+  let n, mood, done, tea;
+  const counter = () => Math.round((S + (A - S) * Math.pow(Math.max(0, 1 - n / P), 1.5)) / 1000) * 1000;
+  const say = (who, text, me) => { $('talk').insertAdjacentHTML('beforeend', `<div class="bubble ${me ? 'bubble--me' : 'bubble--npc'}"><span class="bubble__who">${who}</span>${text}</div>`); const t = $('talk'); while (t.children.length > 3) t.firstElementChild.remove(); };
+  const paint = () => {
+    $('offerVal').textContent = fmt($('offer').value) + ' TL';
+    $('mood').className = 'mood' + (mood < 30 ? ' mood--low' : '');
+    $('mood').innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="${i < Math.ceil(mood / 10) ? 'on' : ''}"></span>`).join('');
+    $('moodN').textContent = mood; $('bid').disabled = done; $('tea').disabled = done || tea;
+  };
+  const start = () => { n = 0; mood = 60; done = false; tea = false; $('talk').innerHTML = ''; say('Kemal Usta', `Araba tertemiz abi. ${fmt(counter())} TL, pazarlık payı var.`); paint(); };
+  $('offer').addEventListener('input', paint);
+  $('bid').addEventListener('click', () => {
+    const o = +$('offer').value, c = counter();
+    say('Sen', `${fmt(o)} TL veriyorum.`, true);
+    if (o >= c) { done = true; say('Kemal Usta', `Tamam, ${fmt(c)} TL. Hayırlı olsun!`); }
+    else {
+      mood -= o < S * 0.8 ? 25 : 5; n++;
+      if (mood <= 0 || n >= P) { done = true; mood = Math.max(mood, 0); say('Kemal Usta', 'Benimle dalga mı geçiyorsun? Kalk gidelim.'); }
+      else say('Kemal Usta', o < S * 0.8 ? `Bu fiyata bisiklet bile yok. Son sözüm ${fmt(counter())} TL.` : `Olmaz abi. ${fmt(counter())} TL olur.`);
+    }
+    paint();
+  });
+  $('tea').addEventListener('click', () => { tea = true; mood = Math.min(100, mood + 15); say('Kemal Usta', 'Eyvallah, çay iyi geldi.'); paint(); });
+  $('reset').addEventListener('click', start);
+  start();
+
+  // Tamir sayacı: tek animasyon, sayfa gizliyken durur
+  let t0 = performance.now(); const dur = 8000;
+  const tick = (now) => { const p = ((now - t0) % dur) / dur; $('tFill').style.width = (p * 100).toFixed(1) + '%'; $('tLeft').textContent = '0:0' + Math.ceil((1 - p) * 8) % 10; requestAnimationFrame(tick); };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick); else $('tFill').style.width = '60%';
+
+  // Modal
+  const scrim = $('scrim'), opener = $('openModal');
+  const close = () => { scrim.hidden = true; opener.focus(); };
+  opener.addEventListener('click', () => { scrim.hidden = false; $('pay').focus(); });
+  $('close').addEventListener('click', close); $('pay').addEventListener('click', close);
+  scrim.addEventListener('click', (e) => { if (e.target === scrim) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !scrim.hidden) close(); });
+
+  // Araç galerisi
+  let seed = 1;
+  const drawCars = () => {
+    const r = rng(seed), dirt = $('dirt').checked ? 1 : 0, dmg = $('dmg').checked;
+    $('cars').innerHTML = Object.keys(BODIES).map((b, i) => { const [cn, cv] = COLORS[Math.floor(r() * COLORS.length)];
+      return `<figure>${carSVG({ body: b, color: cv, seed: seed * 10 + i, dirt, damage: dmg })}<figcaption>${BODIES[b].label} · ${cn}</figcaption></figure>`; }).join('');
+  };
+  $('reroll').addEventListener('click', () => { seed++; drawCars(); });
+  $('dirt').addEventListener('change', drawCars); $('dmg').addEventListener('change', drawCars);
+  drawCars();
+}
+</script>
+</body>
+</html>
