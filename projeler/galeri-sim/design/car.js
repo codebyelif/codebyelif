@@ -1,6 +1,5 @@
 /* Prosedürel araç çizimi (yandan görünüş) ve ekspertiz parça şeması (üstten).
-   Telifsiz, özgün; hiçbir gerçek modeli taklit etmez. Oyunda TS'ye taşınır. */
-(function (g) {
+   Telifsiz, özgün; hiçbir gerçek modeli taklit etmez. Oyun ve önizleme aynı dosyayı ES modülü olarak kullanır. */
   const BODIES = {
     sedan:   { x0: 22, x1: 298, bump: 92, deck: 70, trunk: 74,  belt: 66, c: 108, roof: 38, a: 172, aB: 206, hood: 290, hoodY: 72, rw: 78, fw: 242, r: 18, sill: 104, label: 'Sedan' },
     hatch:   { x0: 40, x1: 290, bump: 92, deck: 60, trunk: 46,  belt: 64, c: 74,  roof: 36, a: 170, aB: 200, hood: 284, hoodY: 72, rw: 84, fw: 236, r: 18, sill: 104, label: 'Hatchback' },
@@ -91,5 +90,6 @@ ${wheel(b.rw)}${wheel(b.fw)}${sign}</svg>`;
 <rect x="-2" y="-2" width="144" height="262" rx="28" fill="var(--c-bg)" stroke="var(--c-border-input)" stroke-width="1.5"/>${cells}
 <rect x="32" y="78" width="76" height="20" rx="4" fill="#3b4a5a" opacity=".8"/><rect x="32" y="172" width="76" height="16" rx="4" fill="#3b4a5a" opacity=".8"/></svg>`;
   }
-  g.CarArt = { carSVG, partDiagram, BODIES, COLORS, PARTS, rng, shade };
-})(typeof window !== 'undefined' ? window : globalThis);
+export const CarArt = { carSVG, partDiagram, BODIES, COLORS, PARTS, rng, shade };
+export { carSVG, partDiagram, BODIES, COLORS, PARTS, rng, shade };
+if (typeof window !== 'undefined') window.CarArt = CarArt; // önizleme sayfası için

@@ -76,8 +76,8 @@ Car = { id, modelId, year, km, realKm, color, fuel, gear, parts: PartState[13],
 
 **Araç değeri**
 ```
-yaşÇarpanı  = 0.92 ^ yaş
-kmÇarpanı   = clamp(1 − km/400.000, 0.35, 1)
+yaşÇarpanı  = 0.95 ^ yaş   (klasik: en az 0.3)
+kmÇarpanı   = clamp(1 − km/600.000, 0.4, 1)
 durum       = 0.5 + 0.5·mech/100 − Σ parça cezası (boyalı 2%, değişen 4%, hasarlı 8%) − min(tramer/taban·0.5, 0.25)
 piyasa      = fx · talep[segment]        (her gün ±%2 rastgele yürüyüş; olaylar: kur şoku +%15/3 gün, ÖTV ±%10)
 gerçekDeğer = taban · yaşÇarpanı · kmÇarpanı · durum · piyasa
@@ -147,7 +147,7 @@ Kurallar:
 
 | # | yerleşim | ekran | ödül | günlük limit |
 | --- | --- | --- | --- | --- |
-| 1 | 2x satış kârı | S11 | +kâr (en fazla 50.000 TL × seviye) | 3 |
+| 1 | Satış kârına +%50 | S11 | kârın yarısı (en fazla 25.000 TL × seviye); ilk taslaktaki 2x, denge testinde kazancın %65'ini tek başına ekledi | 3 |
 | 2 | Ekspertiz ipucu | S06 | gizli kusurları göster | 3 |
 | 3 | Tamiri bitir | S09 | anında bitir | 3 |
 | 4 | 2x çevrimdışı kazanç | S20 | ×2 | 1 |

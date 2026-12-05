@@ -1,0 +1,45 @@
+import type { SaveFile, TL } from './types';
+
+/** mulberry32: durum kayıtta tutulur, yeniden yükleme zarı değiştirmez */
+export function rand(s: { rng: number }): number {
+  let t = (s.rng = (s.rng + 0x6d2b79f5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+export const between = (s: { rng: number }, a: number, b: number) => a + rand(s) * (b - a);
+export const int = (s: { rng: number }, a: number, b: number) => Math.floor(between(s, a, b + 1));
+export const pick = <T>(s: { rng: number }, list: readonly T[]): T => list[Math.floor(rand(s) * list.length)];
+export function weighted<T>(s: { rng: number }, items: readonly [T, number][]): T {
+  let r = rand(s) * items.reduce((a, [, w]) => a + w, 0);
+  for (const [v, w] of items) if ((r -= w) <= 0) return v;
+  return items[items.length - 1][0];
+}
+
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+export const round1000 = (v: number): TL => Math.round(v / 1000) * 1000;
+
+export function addMoney(s: SaveFile, delta: number): void {
+  const next = s.player.money + Math.round(delta);
+  if (!Number.isSafeInteger(next)) throw new Error('Para sınır dışı: ' + next);
+  s.player.money = next;
+}
+
+export function newId(s: SaveFile, prefix: string): string {
+  return prefix + (s.nextId++).toString(36);
+}
+
+/** Yerel tarih (UTC değil): reklam limitleri günlük sıfırlanır */
+export function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export const OPEN_MIN = 9 * 60;
+export const CLOSE_MIN = 19 * 60;
+/** 1 oyun saati = 30 gerçek saniye */
+export const GAME_MIN_PER_SEC = 2;
+export const GAME_YEAR = 2026;
+
+export const fmtTL = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n)) + ' TL';
+export const fmtNum = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n));
+export const fmtClock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;

@@ -18,8 +18,9 @@
   --c-on-success: #ffffff;
   --c-asphalt: #2a2d33;
   --c-on-asphalt: #f4f4f1;
+  --c-sign: #17191c;
   --font-display: Anton, Impact, 'Arial Narrow', sans-serif;
-  --font-sans: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Manrope Variable', Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --r-sm: 6px;
   --r-md: 12px;
   --r-lg: 18px;
@@ -68,6 +69,7 @@
   --c-on-success: #08140e;
   --c-asphalt: #0c0d0f;
   --c-on-asphalt: #f1f1ee;
+  --c-sign: #17191c;
   }
 }
 :root[data-theme=dark] {
@@ -89,4 +91,5 @@
   --c-on-success: #08140e;
   --c-asphalt: #0c0d0f;
   --c-on-asphalt: #f1f1ee;
+  --c-sign: #17191c;
 }

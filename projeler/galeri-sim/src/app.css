@@ -1,0 +1,68 @@
+/* Oyun kabuğu ve ekran düzeni. Yalnızca token'lar (var(--…)); parçalar design/ui.css'te. */
+html,body{height:100%}
+#app{min-height:100%}
+.boot{display:grid;place-items:center;min-height:100vh;background:var(--c-asphalt);color:var(--c-accent);font:var(--t-xl)}
+.shell{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(var(--bottomnav) + env(safe-area-inset-bottom,0px))}
+.hud{position:sticky;top:0;z-index:20;justify-content:space-between;padding-top:max(8px,env(safe-area-inset-top,0px))}
+.hud .stat{width:min(220px,36vw);color:var(--c-on-asphalt)}
+.clock{display:grid;justify-items:end;font:var(--t-sm);white-space:nowrap}
+.lv{font:var(--t-xs);opacity:.8}
+.screen{flex:1}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:var(--s-4) max(var(--s-4),3vw)}
+.stack{display:grid;gap:var(--s-3)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+.row.nowrap{flex-wrap:nowrap}
+.row.nowrap input{flex:1}
+.between{justify-content:space-between}
+.h{font:var(--t-xl);margin:0}
+.muted{color:var(--c-text-muted)}
+.small{font:var(--t-sm)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--s-3)}
+button.card{font:inherit;color:inherit;text-align:left;width:100%}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.visitor{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:space-between;padding:var(--s-2) 0;border-top:1px solid var(--c-border)}
+.visitor:first-child{border-top:0}
+
+/* Park yeri sahnesi (S03) */
+.lot{position:relative;min-height:clamp(210px,27vw,300px);background:linear-gradient(color-mix(in srgb,var(--c-asphalt) 88%,var(--c-on-asphalt)),var(--c-asphalt) 38%);overflow:hidden}
+.flags{position:absolute;inset:0 0 auto 0;width:100%;height:70px}
+.board{position:absolute;left:max(16px,3vw);top:54px;padding:6px 14px;background:var(--c-sign);color:var(--c-accent);font:400 clamp(18px,2.6vw,26px)/1 var(--font-display);letter-spacing:.04em;border:3px solid var(--c-accent);border-radius:var(--r-sm)}
+.board small{display:block;font:700 10px/1.4 var(--font-sans);color:var(--c-on-asphalt);letter-spacing:.12em}
+.bays{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 2vw 8px}
+.bay{display:grid;align-items:end;min-height:96px;padding:0 2%;background:none;border:0;border-right:3px solid color-mix(in srgb,var(--c-on-asphalt) 75%,transparent);cursor:pointer;color:var(--c-on-asphalt)}
+.bay:last-child{border-right:0}
+.bay .art svg{display:block;width:100%;height:auto}
+.bay--empty{place-items:center;align-items:center;font:var(--t-sm);border-style:solid;opacity:.85}
+
+/* Kartlar ve detay */
+.art svg{display:block;width:100%;height:auto}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:var(--s-2) var(--s-4);margin:0}
+.specs div{border-bottom:1px solid var(--c-border);padding-bottom:var(--s-1)}
+.specs dt{font:var(--t-xs);color:var(--c-text-muted)}
+.specs dd{margin:0;font:var(--t-base);font-weight:700}
+.field{display:grid;gap:var(--s-1);font:var(--t-sm)}
+.field input{min-height:var(--tap);padding:0 12px;font:16px/1 var(--font-sans);border:1px solid var(--c-border-input);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-text)}
+.sheet{max-height:min(92vh,860px);overflow-y:auto;width:min(100%,560px)}
+.deal-art{max-width:260px;margin:0 auto;width:100%}
+.talk{display:grid;gap:var(--s-2);max-height:240px;overflow-y:auto}
+.offer__value{font:var(--t-lg)}
+
+/* Finans tablosu */
+.scroll{overflow-x:auto}
+.ledger{width:100%;border-collapse:collapse;font:var(--t-sm)}
+.ledger th{text-align:left;font:var(--t-xs);color:var(--c-text-muted);border-bottom:1px solid var(--c-border);padding:6px 8px}
+.ledger td{padding:8px;border-bottom:1px solid var(--c-border)}
+.ledger .r{text-align:right}
+
+/* Alt menü ve bildirimler */
+.shell>.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;height:calc(var(--bottomnav) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottomnav) + 12px + env(safe-area-inset-bottom,0px));display:grid;gap:var(--s-2);width:min(92vw,440px);z-index:60;pointer-events:none}
+.ad-scrim{z-index:70}
+.ad-scrim .modal{text-align:center;justify-items:center}
+
+@media(max-width:600px){
+  .hud .stat{order:3;width:100%}
+  .lot{padding-top:112px}
+  .bays{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .bay:nth-child(2n){border-right:0}
+}

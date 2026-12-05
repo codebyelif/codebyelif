@@ -208,8 +208,8 @@ footer{padding-block:24px 40px;color:var(--c-text-muted);font:var(--t-sm)}
   </div>
 </div>
 
-<script src="car.js"></script>
-<script>
+<script type="module" src="car.js"></script>
+<script type="module">
 {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => new Intl.NumberFormat('tr-TR').format(Math.round(n));

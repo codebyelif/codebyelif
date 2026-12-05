@@ -1,0 +1,86 @@
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { COLORS, carSVG } from '../../../design/car.js';
+import { COLOR_NAMES, PERSONAS, carTitle, modelById } from '../../engine/catalog';
+import { fmtNum } from '../../engine/core';
+import type { Car, Persona } from '../../engine/types';
+
+/** SATILIK kartı için kısa fiyat: 485.000 · 1,2 M */
+export const shortTL = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} M` : fmtNum(n));
+
+export function CarArt({ car, price }: { car: Car; price?: number }) {
+  const html = useMemo(
+    () => carSVG({ body: modelById(car.modelId).body, color: COLORS[car.color][1], seed: car.seed, price: price ? shortTL(price) : undefined, label: `${carTitle(car.modelId)}, ${COLOR_NAMES[car.color]}` }),
+    [car.id, car.color, price]
+  );
+  return <div class="art" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function Plate({ text }: { text: string }) {
+  return <span class="plate"><b>TR</b><span>{text}</span></span>;
+}
+
+/** Satıcının beyan ettiği parça durumu ve tramer */
+export function PartBadges({ car }: { car: Car }) {
+  const b = car.parts.filter((p) => p === 'b').length, d = car.parts.filter((p) => p === 'd').length, h = car.parts.filter((p) => p === 'h').length;
+  return (
+    <div class="car-card__row">
+      {!b && !d && !h && <span class="badge">Hatasız</span>}
+      {b > 0 && <span class="badge badge--b">{b} boyalı</span>}
+      {d > 0 && <span class="badge badge--d">{d} değişen</span>}
+      {h > 0 && <span class="badge badge--rare">{h} hasarlı</span>}
+      <span class="badge">{car.tramer ? `Tramer ${fmtNum(car.tramer)} TL` : 'Tramer yok'}</span>
+    </div>
+  );
+}
+
+export const personaLabel = (p: Persona) => PERSONAS[p].label;
+export const carMeta = (c: Car) => `${c.year} · ${fmtNum(c.km)} km · ${c.fuel} · ${c.gear}`;
+
+export function Stat({ label, value, max = 100, tone }: { label: string; value: number; max?: number; tone?: 'warn' | 'bad' }) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return (
+    <div class={`stat${tone ? ' stat--' + tone : ''}`} role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
+      <span>{label}</span><div class="stat__track"><div class="stat__fill" style={{ width: pct + '%' }} /></div><span class="num">{value}</span>
+    </div>
+  );
+}
+
+export function AdButton({ title, reward, left, cap, onClick }: { title: string; reward: string; left: number; cap: number; onClick: () => void }) {
+  const off = left <= 0;
+  return (
+    <button class="ad" disabled={off} onClick={onClick} aria-label={`Reklam izle: ${title}, ${reward}, ${left} hak kaldı`}>
+      <span class="ad__play"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+      <span>{title}<span class="ad__reward">{off ? 'Bugünlük hak bitti' : reward}</span></span>
+      <span class="ad__left">{left}/{cap} hak</span>
+    </button>
+  );
+}
+
+/** Alttan açılan pencere: Esc ve dış tık kapatır, odak içeride başlar */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ComponentChildren }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>('button, input')?.focus();
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', key);
+    return () => { removeEventListener('keydown', key); back?.focus?.(); };
+  }, []);
+  return (
+    <div class="scrim" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div class="modal sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref}>{children}</div>
+    </div>
+  );
+}
+
+export function Icon({ name }: { name: 'home' | 'search' | 'wrench' | 'chart' | 'gift' }) {
+  const d = {
+    home: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6',
+    search: 'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M16 16l5 5',
+    wrench: 'M15 4a5 5 0 0 0-4.6 6.9L4 17.3 6.7 20l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z',
+    chart: 'M5 20v-7M11 20V6M17 20v-10M3 20h18',
+    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 3 6 5.5S10 7 12 7c2 0 6-.5 6-1.5S14 3 12 7'
+  }[name];
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+}

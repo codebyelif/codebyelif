@@ -1,30 +1,30 @@
 feature,area,priority,original,clone,notes
-İlan pazarından araba satın alma,market,must,yes,no,
-Araç bilgileri: yıl km renk yakıt vites,market,must,yes,no,
+İlan pazarından araba satın alma,market,must,yes,yes,M1
+Araç bilgileri: yıl km renk yakıt vites,market,must,yes,yes,M1
 Ekspertiz: boyalı/değişen/hasarlı parça haritası,inspection,must,yes,no,referanslarda ekspertiz raporu var
 Tramer kaydı ve gizli arıza riski,inspection,must,no,no,TR günlük hayat
-Pazarlık ekranı (teklif + ruh hali),negotiation,must,yes,no,
-NPC kişilikleri (pazarlıkçı / acemi / dolandırıcı / zengin),negotiation,should,no,no,tekrarı kırar
+Pazarlık ekranı (teklif + ruh hali),negotiation,must,yes,yes,M1; alış ve satış
+NPC kişilikleri (pazarlıkçı / acemi / dolandırıcı / zengin),negotiation,should,no,partial,tekrarı kırar; M1: 3 kişilik; dolandırıcı ekspertizle M2
 Satıcı yalan söyleyebilir (ekspertizle yakalanır),negotiation,should,yes,no,
 Tamir / boya / temizlik,garage,must,yes,no,
 Tamir süreleri,garage,should,yes,no,
-Stok ve satış fiyatı belirleme,inventory,must,yes,no,
-Galeriye gelen müşteriye satış,sales,must,yes,no,
+Stok ve satış fiyatı belirleme,inventory,must,yes,yes,M1
+Galeriye gelen müşteriye satış,sales,must,yes,yes,M1
 Takas (eski aracını verip fark öder),sales,should,no,no,
 Kapora ve senetle taksitli satış + ödememe riski,sales,could,no,no,
 Noter devri adımı,sales,could,no,no,tek dokunuş; atmosfer
 Açık artırma,market,should,yes,no,
-Gün döngüsü ve gün sonu raporu,core,must,yes,no,
-TL para birimi ve dinamik piyasa fiyatları,economy,must,yes,no,
+Gün döngüsü ve gün sonu raporu,core,must,yes,partial,M1: gün döngüsü var; rapor ekranı M2
+TL para birimi ve dinamik piyasa fiyatları,economy,must,yes,yes,M1; olaylar M3
 Haber olayları: kur şoku / ÖTV değişimi / kampanya,economy,should,no,no,
 Faturalı vs faturasız satış (vergi kaçırma),tax,must,no,no,kullanıcının istediği kanca
 Maliye denetimi (risk / ceza / avukat),tax,must,no,no,
 Muhasebeci denetim riskini düşürür,tax,should,no,no,
 Kilometre düşürme (şikayet ve itibar riski),risky,should,no,no,
 Banka kredisi ve faiz,finance,should,yes,no,
-Finans ekranı (gelir / gider / vergi),finance,must,yes,no,
-İtibar puanı (müşteri akışını etkiler),progression,must,no,no,
-Seviye / XP ve yetenek ağacı,progression,should,yes,no,
+Finans ekranı (gelir / gider / vergi),finance,must,yes,partial,M1: hareket listesi; vergi M2
+İtibar puanı (müşteri akışını etkiler),progression,must,no,yes,M1
+Seviye / XP ve yetenek ağacı,progression,should,yes,partial,M1: seviye/XP; yetenek ağacı M3
 Galeri genişletme (park yeri / lift / boya kabini / tabela),upgrades,must,yes,no,
 Personel: satış danışmanı / usta / muhasebeci / çaycı,staff,should,yes,no,
 Çay ikramı pazarlık ruh halini yükseltir,negotiation,could,no,no,
@@ -36,7 +36,7 @@ Günlük görevler,engagement,must,no,no,
 Giriş serisi ödülleri,engagement,should,no,no,
 Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,no,
 Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
-Ödüllü reklam: satış kârını 2x,ads,must,yes,no,günlük limitli
+Ödüllü reklam: satış kârına +%50,ads,must,yes,partial,günlük limitli; 2x denge testinde fazla geldi; M1: test reklamı; gerçek ağ M3
 Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,no,
 Ödüllü reklam: tamir süresini atla,ads,must,yes,no,
 Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
@@ -45,11 +45,11 @@ Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,s
 Ödüllü reklam: günlük çark,ads,should,yes,no,
 Ödüllü reklam: nadir koleksiyon aracı ilanı,ads,should,no,no,
 Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,no,hedef: gönüllü 10+/gün
-Zorunlu geçiş reklamı yok,ads,must,no,no,türün 1 numaralı şikayeti
+Zorunlu geçiş reklamı yok,ads,must,no,yes,türün 1 numaralı şikayeti; M1
 Reklam / veri izni (KVKK / GDPR),ads,must,no,no,
 Reklamsız VIP paketi (ödüller reklamsız),iap,should,yes,no,gerçekten reklamsız olmalı – fixes.md #1
-Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,no,kayıp kayıt şikayetine çözüm
-Çevrimdışı oynanabilirlik (PWA),platform,must,no,no,
+Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,partial,kayıp kayıt şikayetine çözüm; M1: A/B otomatik kayıt; dışa aktarma M2
+Çevrimdışı oynanabilirlik (PWA),platform,must,no,partial,M1: service worker üretiliyor; cihazda doğrulanmadı
 Android paketi (Capacitor),platform,should,no,no,
 Ses ve müzik (çeşitli; telifsiz),audio,should,yes,no,
 Türkçe + İngilizce,i18n,should,no,no,
@@ -60,12 +60,12 @@ Gerçek araba markaları ve logoları,content,could,yes,skip,marka hakkı; uydur
 Gerçek ilan sitesi markası,content,could,no,skip,oyun içi uydurma ilan uygulaması
 Çok oyunculu ticaret,multiplayer,could,no,skip,kapsam dışı
 Lisanslı müzik,audio,could,yes,skip,lisans
-Temel eylemler (taşıma / satış / yıkama) asla reklama bağlı değil,ads,must,no,no,fixes.md #1 – 106 yorum
-Ödüllü reklam ≤30 sn ve ödül önceden net,ads,must,no,no,fixes.md #1
+Temel eylemler (taşıma / satış / yıkama) asla reklama bağlı değil,ads,must,no,yes,fixes.md #1 – 106 yorum; M1
+Ödüllü reklam ≤30 sn ve ödül önceden net,ads,must,no,partial,fixes.md #1; M1: ödül önceden yazılı; süre gerçek ağda
 Biriktirilebilir ödüller (çark hakkı / jeton),ads,should,no,no,fixes.md reklam tablosu
 Haftalık görevler,engagement,should,no,no,fixes.md eksik #3 (ince)
 Oyun sonu: koleksiyon garajı + sınırsız seviye,progression,should,no,no,fixes.md #4
-Müşteri geliş göstergesi; müşteri parayla satılmaz,sales,should,no,no,fixes.md #7
-Taşmayan para tipi (büyük sayılar),save,must,no,no,fixes.md #2 – -2.147.000 hatası
+Müşteri geliş göstergesi; müşteri parayla satılmaz,sales,should,no,yes,fixes.md #7; M1
+Taşmayan para tipi (büyük sayılar),save,must,no,yes,fixes.md #2 – -2.147.000 hatası; M1 + test
 Düşük güç: 30 fps sınırı + arka planda durma,performance,should,no,no,fixes.md #8
 Bekleme süreleri kısa; reklamsız da adil,economy,must,no,no,fixes.md #6
