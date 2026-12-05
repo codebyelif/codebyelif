@@ -26,5 +26,14 @@ export function migrate(raw: unknown): SaveFile | null {
     f.tutorial = null; // mevcut oyuncu eğitimi görmez
     f.v = 3;
   }
-  return f.v === 3 ? (f as SaveFile) : null;
+  if (f.v === 3) {
+    // Belgeler: eski araçlara tohumdan sabit bir sahip sayısı ve servis bilgisi
+    for (const c of Object.values(f.cars ?? {}) as any[]) {
+      c.owners = 1 + (c.seed % 3);
+      c.service = c.seed % 2 === 0;
+      if (c.status === 'vitrin') c.listedDay = f.player.day;
+    }
+    f.v = 4;
+  }
+  return f.v === 4 ? (f as SaveFile) : null;
 }

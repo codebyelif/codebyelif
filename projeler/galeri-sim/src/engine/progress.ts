@@ -23,6 +23,18 @@ export function buyUpgrade(s: SaveFile, k: UpgradeKey): GameEvent[] {
   return [{ kind: 'ok', text: `${UPGRADES[k].label} geliştirildi: ${UPGRADES[k].desc(s.upgrades[k])}.` }];
 }
 
+/** Haftalık sabit giderler: dükkân kirası büyüdükçe artar; elektrik ve su lift ve tabelayla */
+export function fixedCosts(s: SaveFile): { kira: TL; fatura: TL } {
+  const u = s.upgrades;
+  return { kira: 12_000 + 4_000 * (u.park - 3) + 5_000 * (u.lift - 1), fatura: 2_500 + 1_000 * u.lift + 800 * u.sign };
+}
+export function payFixedCosts(s: SaveFile): GameEvent[] {
+  const { kira, fatura } = fixedCosts(s), total = kira + fatura;
+  addMoney(s, -total);
+  log(s, { day: s.player.day - 1, type: 'gider', amount: -total });
+  return [{ kind: 'warn', text: `Haftalık kira ve faturalar ödendi: ${fmtTL(total)}.` }];
+}
+
 export const freshDay = (s: SaveFile): DayStats => ({ sales: 0, profit: 0, bought: 0, inspected: 0, repairs: 0, faturali: 0, costs: 0, startMoney: s.player.money, startRep: s.player.rep });
 
 /* Görevler: her gün 3 farklı tür; ödül seviyeyle büyür */
@@ -57,9 +69,9 @@ export function claimQuest(s: SaveFile, i: number): GameEvent[] {
 
 /* Günlük reklam sandığı: gün içinde izlenen reklam sayısıyla açılır */
 export const CHESTS = [
-  { at: 3, name: 'Bronz sandık', money: 5_000, xp: 5, rep: 0 },
-  { at: 6, name: 'Gümüş sandık', money: 10_000, xp: 10, rep: 0 },
-  { at: 10, name: 'Altın sandık', money: 20_000, xp: 20, rep: 1 }
+  { at: 3, name: 'Bronz sandık', money: 4_000, xp: 5, rep: 0 },
+  { at: 6, name: 'Gümüş sandık', money: 8_000, xp: 10, rep: 0 },
+  { at: 10, name: 'Altın sandık', money: 16_000, xp: 20, rep: 1 }
 ];
 export const adsToday = (s: SaveFile, today = localDate()) => (s.ads.date === today ? Object.values(s.ads.counts).reduce((a, b) => a + b, 0) : 0);
 /** Sandık parası seviyeyle yavaş büyür: seviye başına +%25 */
@@ -76,8 +88,9 @@ export function claimChest(s: SaveFile, i: number, today = localDate()): GameEve
   return [{ kind: 'ok', text: `${c.name}: +${fmtTL(money)}${c.rep ? ', itibar +1' : ''}` }, ...gainXp(s, c.xp)];
 }
 
-/* Gün sonu raporu ve bonusu (reklam): günün net kârının %20'si, seviye başına en fazla 30.000 TL */
-export const dayBonus = (s: SaveFile, profit: TL, costs: TL): TL => Math.min(round1000(Math.max(0, profit - costs) * 0.2), 30_000 * s.player.level);
+/* Gün sonu raporu ve bonusu (reklam): günün net kârının %15'i, seviye başına en fazla 25.000 TL */
+export const DAY_BONUS_RATE = 0.15;
+export const dayBonus = (s: SaveFile, profit: TL, costs: TL): TL => Math.min(round1000(Math.max(0, profit - costs) * DAY_BONUS_RATE), 25_000 * s.player.level);
 export function makeReport(s: SaveFile): void {
   const t = s.today;
   s.report = { day: s.player.day, sales: t.sales, profit: t.profit, costs: t.costs, money: s.player.money - t.startMoney, rep: s.player.rep - t.startRep, bonus: dayBonus(s, t.profit, t.costs), bonusClaimed: false, news: null, events: [] };

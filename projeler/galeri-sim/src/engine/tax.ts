@@ -6,8 +6,10 @@ import type { GameEvent, SaveFile, TL } from './types';
 export const TAX_RATE = 0.2;
 export const WEEK = 7;
 export const saleTax = (profit: TL): TL => Math.max(0, round1000(profit * TAX_RATE));
-/** Faturasız satışın riske eklediği pay */
-export const riskAdd = (price: TL, acc = 0) => (0.04 + price / 25_000_000) * (1 - 0.25 * acc);
+/** Faturasız satışın riske eklediği pay. Her araç satışı noterden geçer; faturasız satış kayıtlarda iz bırakır. */
+export const riskAdd = (price: TL, acc = 0) => (0.06 + price / 25_000_000) * (1 - 0.25 * acc);
+/** Yakalanınca ceza: kaçan verginin 3 katı (vergi ziyaı ve kaçakçılık cezası birlikte) */
+export const FINE_X = 3;
 /** Haftalık denetim olasılığı en fazla %60 */
 export const auditChance = (s: SaveFile) => Math.min(s.tax.risk, 0.6);
 /** Hafta sonuna kalan gün (bugün dahil) */
@@ -41,7 +43,7 @@ export function weekEnd(s: SaveFile): GameEvent[] {
     s.tax.pending = 0;
   }
   if (s.tax.evaded > 0 && rand(s) < auditChance(s)) {
-    s.audit = { fine: round1000(s.tax.evaded * 2), evaded: s.tax.evaded };
+    s.audit = { fine: round1000(s.tax.evaded * FINE_X), evaded: s.tax.evaded };
     s.tax.evaded = 0;
     s.tax.risk = 0;
     s.player.rep = Math.max(0, s.player.rep - 10);

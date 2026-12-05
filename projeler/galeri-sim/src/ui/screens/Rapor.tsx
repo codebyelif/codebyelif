@@ -1,7 +1,7 @@
 import { fmtTL } from '../../engine/core';
 import { AD_CAPS, adLeft } from '../../engine/game';
 import { newsById, newsEffect } from '../../engine/news';
-import { claimDayBonus, closeReport } from '../../engine/progress';
+import { DAY_BONUS_RATE, claimDayBonus, closeReport } from '../../engine/progress';
 import { useStore } from '../../store';
 import { AdButton, Sheet } from '../components/bits';
 
@@ -18,12 +18,12 @@ export function Rapor() {
       <dl class="specs">
         <div><dt>Satılan araç</dt><dd class="num">{r.sales}</dd></div>
         <div><dt>Satış kârı</dt><dd class={`num ${r.profit >= 0 ? 'delta--up' : 'delta--down'}`}>{signed(r.profit)}</dd></div>
-        <div><dt>Ekspertiz ve tamir</dt><dd class="num">{fmtTL(r.costs)}</dd></div>
+        <div><dt>Noter, ekspertiz, tamir</dt><dd class="num">{fmtTL(r.costs)}</dd></div>
         <div><dt>Kasa</dt><dd class={`num ${r.money >= 0 ? 'delta--up' : 'delta--down'}`}>{signed(r.money)}</dd></div>
         <div><dt>İtibar</dt><dd class="num">{r.rep >= 0 ? '+' : '−'}{Math.abs(r.rep)}</dd></div>
       </dl>
       {r.bonus > 0 && !r.bonusClaimed && (
-        <AdButton title="Gün sonu bonusu" reward={`Net kârın %20'si: +${fmtTL(r.bonus)}`} left={adLeft(game, 'gunSonu')} cap={AD_CAPS.gunSonu} onClick={() => watchAd('gunSonu', (s) => claimDayBonus(s))} />
+        <AdButton title="Gün sonu bonusu" reward={`Net kârın %${DAY_BONUS_RATE * 100}'i: +${fmtTL(r.bonus)}`} left={adLeft(game, 'gunSonu')} cap={AD_CAPS.gunSonu} onClick={() => watchAd('gunSonu', (s) => claimDayBonus(s))} />
       )}
       {r.bonusClaimed && <p class="muted" style={{ margin: 0 }}>Bonus kasaya girdi.</p>}
       {r.events.map((e) => <p key={e} class="toast toast--warn" style={{ margin: 0 }}>{e}</p>)}

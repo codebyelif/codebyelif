@@ -1,10 +1,11 @@
 import { carTitle } from '../../engine/catalog';
-import { fmtTL } from '../../engine/core';
+import { SEASON, fmtDate, fmtTL, monthOf } from '../../engine/core';
+import { fixedCosts } from '../../engine/progress';
 import { auditChance, daysToWeekEnd } from '../../engine/tax';
 import { useStore } from '../../store';
 import { Stat } from '../components/bits';
 
-const TYPE = { alis: 'Alış', satis: 'Satış', reklam: 'Reklam ödülü', tamir: 'Tamir', ekspertiz: 'Ekspertiz', vergi: 'Vergi', ceza: 'Vergi cezası', gelistirme: 'Geliştirme', gorev: 'Görev ödülü' } as const;
+const TYPE = { alis: 'Alış', satis: 'Satış', reklam: 'Reklam ödülü', tamir: 'Tamir', ekspertiz: 'Ekspertiz', vergi: 'Vergi', ceza: 'Vergi cezası', gelistirme: 'Geliştirme', gorev: 'Görev ödülü', noter: 'Noter', gider: 'Kira ve faturalar' } as const;
 
 /** S12 Finans: vergi durumu ve son hareketler. Kredi ve grafik sonra. */
 export function Finans() {
@@ -13,6 +14,7 @@ export function Finans() {
   const net = today.reduce((a, t) => a + t.amount, 0);
   const rows = game.ledger.slice(-15).reverse();
   const risk = Math.round(auditChance(game) * 100), left = daysToWeekEnd(game);
+  const fc = fixedCosts(game), season = SEASON[monthOf(game.player.day)];
   return (
     <div class="wrap stack">
       <div class="row between"><h1 class="h">Finans</h1><span class={`delta num ${net >= 0 ? 'delta--up' : 'delta--down'}`}>Bugün {net >= 0 ? '+' : '−'}{fmtTL(Math.abs(net))}</span></div>
@@ -22,6 +24,12 @@ export function Finans() {
         <div class="row between"><span class="muted">Bu hafta faturasız satışlarda kaçan vergi</span><b class="num">{fmtTL(game.tax.evaded)}</b></div>
         <Stat label="Denetim riski %" value={risk} tone={risk >= 40 ? 'bad' : risk >= 20 ? 'warn' : undefined} />
         <span class="muted small">Hafta sonunda vergi ödenir ve Maliye o haftanın kayıtlarına bakar. Temiz geçen haftada risk yarıya iner.</span>
+      </div>
+      <div class="card stack">
+        <div class="row between"><b>Galeri giderleri</b><span class="muted small">Her hafta sonu</span></div>
+        <div class="row between"><span class="muted">Dükkân kirası (park yeri ve lift büyüdükçe artar)</span><b class="num">{fmtTL(fc.kira)}</b></div>
+        <div class="row between"><span class="muted">Elektrik ve su</span><b class="num">{fmtTL(fc.fatura)}</b></div>
+        <div class="row between"><span class="muted">Mevsim · {fmtDate(game.player.day, true)}</span><b class={`num ${season >= 1 ? 'delta--up' : 'delta--down'}`}>Müşteri {season >= 1 ? '+' : '−'}%{Math.round(Math.abs(season - 1) * 100)}</b></div>
       </div>
       <div class="card">
         {!rows.length ? <p class="muted" style={{ margin: 0 }}>Henüz hareket yok. İlk alım-satımın burada görünecek.</p> : (

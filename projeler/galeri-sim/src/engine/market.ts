@@ -1,21 +1,44 @@
-import { BUYER_PERSONAS, MODELS, NAMES, PART_COUNT, PERSONAS, SELLER_PERSONAS, modelById } from './catalog';
-import { GAME_YEAR, between, clamp, int, newId, pick, rand, round1000, weighted } from './core';
+import { BUYER_PERSONAS, MODELS, NAMES, PART_COUNT, PERSONAS, SELLER_PERSONAS, TAVAN, colorPrice, colorPull, modelById } from './catalog';
+import { yearOf, between, clamp, int, newId, pick, rand, round1000, weighted } from './core';
 import { marketFactor } from './news';
 import type { Car, CarStatus, Npc, PartState, Persona, SaveFile, TL } from './types';
 
 /** architecture.md "Araç değeri" */
-/** Yaş ve kilometreyle aşınmış model fiyatı: tamir ücretleri de buna göre */
-export function wornBase(c: Car): TL {
-  const m = modelById(c.modelId);
-  const age = Math.max(0, GAME_YEAR - c.year);
+export const carAge = (s: SaveFile, c: Car) => Math.max(0, yearOf(s.player.day) - c.year);
+/** Yılda ortalama km. 17 bin normal sayılır. */
+export const KM_NORM = 17_000;
+export const kmPerYear = (s: SaveFile, c: Car) => Math.round(c.km / Math.max(carAge(s, c), 0.5));
+/** Yaş ve kilometreyle aşınmış model fiyatı: tamir ücretleri de buna göre.
+    Km hem toplamda hem yıllık ortalamaya göre bakılır: yılda 35 bin yapan araç ucuzlar, az kullanılmış biraz primlidir. */
+export function wornBase(s: SaveFile, c: Car): TL {
+  const m = modelById(c.modelId), age = carAge(s, c);
   const ageF = m.segment === 'CLASSIC' ? Math.max(0.95 ** age, 0.3) : 0.95 ** age;
-  return m.base * ageF * clamp(1 - c.km / 600_000, 0.4, 1);
+  const totalF = clamp(1 - c.km / 700_000, 0.45, 1);
+  const normF = m.segment === 'CLASSIC' ? 1 : clamp(1 - 0.1 * (kmPerYear(s, c) / KM_NORM - 1), 0.8, 1.05);
+  return m.base * ageF * totalF * normF;
+}
+/** Belgelerden gelen çarpan: otomatik vites primi, renk, ruhsattaki sahip sayısı, servis bakımı */
+export function docFactor(c: Car): number {
+  const m = modelById(c.modelId);
+  const gear = c.gear === 'Otomatik' && m.segment !== 'CLASSIC' ? 1.06 : 1;
+  const owners = c.owners <= 1 ? 1.03 : c.owners === 2 ? 1 : c.owners === 3 ? 0.98 : 0.96;
+  return gear * colorPrice(m.segment, c.color) * owners * (c.service ? 1.03 : 1);
+}
+/** Parça cezası. Tavan değişeni takla demektir: piyasada en ağır kusur. */
+const PEN: Record<PartState, number> = { o: 0, b: 0.02, d: 0.04, h: 0.08 };
+const TAVAN_PEN: Record<PartState, number> = { o: 0, b: 0.06, d: 0.15, h: 0.12 };
+const partPenalty = (parts: PartState[]) => parts.reduce((a, p, i) => a + (i === TAVAN ? TAVAN_PEN[p] : PEN[p]), 0);
+/** Satış hızı: aranan model, renk ve otomatik vites çabuk gider; 10 günden uzun vitrinde kalan ilan bayatlar */
+export function appeal(s: SaveFile, c: Car): number {
+  const m = modelById(c.modelId);
+  const stale = c.status === 'vitrin' && c.listedDay !== undefined && s.player.day - c.listedDay > 10 ? 0.85 : 1;
+  return (m.pop * colorPull(m.segment, c.color) * (c.gear === 'Otomatik' ? 1.1 : 1) * stale) / 1.1;
 }
 function valueOf(s: SaveFile, c: Car, parts: PartState[], mech: number, tramer: TL): TL {
   const m = modelById(c.modelId);
-  const pen = parts.reduce((a, p) => a + (p === 'b' ? 0.02 : p === 'd' ? 0.04 : p === 'h' ? 0.08 : 0), 0);
+  const pen = partPenalty(parts);
   const cond = Math.max(0.2, 0.5 + (0.5 * mech) / 100 - pen - Math.min((tramer / m.base) * 0.5, 0.25));
-  return round1000(wornBase(c) * cond * s.market.fx * s.market.demand[m.segment] * marketFactor(s, m.segment, c.fuel));
+  return round1000(wornBase(s, c) * docFactor(c) * cond * s.market.fx * s.market.demand[m.segment] * marketFactor(s, m.segment, c.fuel));
 }
 /** Gerçek değer: alıcılar kendi ekspertizini yaptırır, buna göre öder */
 export const carValue = (s: SaveFile, c: Car): TL => valueOf(s, c, c.parts, c.mech, c.tramer);
@@ -35,8 +58,10 @@ const PLATE_LETTERS = 'ABCDEFGHJKLMNPRSTUVYZ';
 export function makeCar(s: SaveFile, status: CarStatus): Car {
   const m = weighted(s, MODELS.map((x) => [x, x.weight] as [typeof x, number]));
   const year = int(s, m.years[0], m.years[1]);
-  const age = GAME_YEAR - year;
-  const km = m.segment === 'CLASSIC' ? int(s, 120, 350) * 1000 : Math.round((age * between(s, 9000, 22000) + between(s, 0, 5000)) / 100) * 100;
+  const age = Math.max(0, yearOf(s.player.day) - year);
+  // %10 ihtimalle ticari ya da filo aracı: yılda 30–45 bin km
+  const perYear = m.segment !== 'CLASSIC' && rand(s) < 0.1 ? between(s, 30_000, 45_000) : between(s, 9000, 22000);
+  const km = m.segment === 'CLASSIC' ? int(s, 120, 350) * 1000 : Math.round((age * perYear + between(s, 0, 5000)) / 100) * 100;
   const pb = Math.min(0.04 + age * 0.008, 0.2), pd = 0.015 + age * 0.003, ph = 0.012;
   const parts: PartState[] = Array.from({ length: PART_COUNT }, () => weighted<PartState>(s, [['b', pb], ['d', pd], ['h', ph], ['o', 1 - pb - pd - ph]]));
   const letters = Array.from({ length: int(s, 1, 3) }, () => pick(s, PLATE_LETTERS.split(''))).join('');
@@ -48,6 +73,7 @@ export function makeCar(s: SaveFile, status: CarStatus): Car {
     fuel: weighted(s, m.fuels), gear: rand(s) < autoP ? 'Otomatik' : 'Manuel',
     plate: `${String(int(s, 1, 81)).padStart(2, '0')} ${letters} ${int(s, letters.length === 3 ? 10 : 100, letters.length === 3 ? 99 : 9999)}`,
     parts, mech, tramer, declared: [...parts], mechClaim: mech, tramerClaim: tramer, inspected: false,
+    owners: clamp(int(s, 1, 1 + Math.round(age / 3)), 1, 6), service: rand(s) < clamp(0.85 - age * 0.06, 0.1, 0.85),
     boughtFor: 0, spent: 0, ask: 0, seed: int(s, 1, 1e9)
   };
 }

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { COLORS, PARTS, carSVG, eraOf, partDiagram } from '../../../design/car.js';
-import { COLOR_NAMES, PERSONAS, carTitle, modelById } from '../../engine/catalog';
+import { COLOR_NAMES, PERSONAS, TAVAN, carTitle, modelById } from '../../engine/catalog';
 import { fmtNum } from '../../engine/core';
-import { shownParts, shownTramer } from '../../engine/market';
-import type { Car, Persona } from '../../engine/types';
+import { KM_NORM, appeal, kmPerYear, shownParts, shownTramer } from '../../engine/market';
+import type { Car, Persona, SaveFile } from '../../engine/types';
+import { useStore } from '../../store';
 
 /** SATILIK kartı için kısa fiyat: 485.000 · 1,2 M */
 export const shortTL = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} M` : fmtNum(n));
@@ -22,9 +23,18 @@ export function Plate({ text }: { text: string }) {
   return <span class="plate"><b>TR</b><span>{text}</span></span>;
 }
 
-/** Oyuncunun bildiği parça durumu: ekspertiz yoksa satıcının beyanı */
+/** Yıllık km yorumu: 17 bin normal */
+export function kmNote(s: SaveFile, c: Car): { per: number; label: string; tone?: 'up' | 'down' } {
+  const per = kmPerYear(s, c);
+  return per > KM_NORM * 1.5 ? { per, label: 'yüksek', tone: 'down' } : per < KM_NORM * 0.6 ? { per, label: 'az kullanılmış', tone: 'up' } : { per, label: 'normal' };
+}
+export const appealLabel = (s: SaveFile, c: Car) => { const a = appeal(s, c); return a >= 1.1 ? 'Yüksek' : a >= 0.85 ? 'Orta' : 'Düşük'; };
+export const vitrinDays = (s: SaveFile, c: Car) => (c.status === 'vitrin' && c.listedDay !== undefined ? s.player.day - c.listedDay : null);
+
+/** Oyuncunun bildiği parça durumu: ekspertiz yoksa satıcının beyanı. Belgelerden gelenler (sahip, servis, km) her zaman görünür. */
 export function PartBadges({ car }: { car: Car }) {
-  const parts = shownParts(car), tramer = shownTramer(car);
+  const game = useStore((s) => s.game)!;
+  const parts = shownParts(car), tramer = shownTramer(car), km = kmNote(game, car);
   const b = parts.filter((p) => p === 'b').length, d = parts.filter((p) => p === 'd').length, h = parts.filter((p) => p === 'h').length;
   return (
     <div class="car-card__row">
@@ -32,7 +42,11 @@ export function PartBadges({ car }: { car: Car }) {
       {b > 0 && <span class="badge badge--b">{b} boyalı</span>}
       {d > 0 && <span class="badge badge--d">{d} değişen</span>}
       {h > 0 && <span class="badge badge--rare">{h} hasarlı</span>}
+      {parts[TAVAN] === 'd' && <span class="badge badge--d">Tavan değişen</span>}
       <span class="badge">{tramer ? `Tramer ${fmtNum(tramer)} TL` : 'Tramer yok'}</span>
+      {car.owners === 1 && <span class="badge badge--ok">Tek sahibinden</span>}
+      {car.service && <span class="badge">Servis bakımlı</span>}
+      {km.tone === 'down' && <span class="badge badge--rare">Yüksek km</span>}
       {car.status === 'ilan' && <span class={`badge${car.inspected ? ' badge--ok' : ''}`}>{car.inspected ? 'Ekspertizli' : 'Satıcı beyanı'}</span>}
     </div>
   );

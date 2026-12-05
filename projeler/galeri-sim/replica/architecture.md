@@ -76,11 +76,13 @@ Car = { id, modelId, year, km, realKm, color, fuel, gear, parts: PartState[13],
 
 **Araç değeri**
 ```
+yaş         = takvim yılı − model yılı   (takvim 1 Mart 2026'da başlar; yeni yılda bütün araçlar yaşlanır)
 yaşÇarpanı  = 0.95 ^ yaş   (klasik: en az 0.3)
-kmÇarpanı   = clamp(1 − km/600.000, 0.4, 1)
-durum       = 0.5 + 0.5·mech/100 − Σ parça cezası (boyalı 2%, değişen 4%, hasarlı 8%) − min(tramer/taban·0.5, 0.25)
-piyasa      = fx · talep[segment]        (her gün ±%2 rastgele yürüyüş; olaylar: kur şoku +%15/3 gün, ÖTV ±%10)
-gerçekDeğer = taban · yaşÇarpanı · kmÇarpanı · durum · piyasa
+kmÇarpanı   = clamp(1 − km/700.000, 0.45, 1) · clamp(1 − 0.1·(yıllık km/17.000 − 1), 0.8, 1.05)   (klasikte yıllık bakılmaz)
+belge       = otomatik 1.06 · renk (beyaz 1.02 … sarı/turuncu 0.93; sporda parlak renk 1.03) · sahip (1: 1.03, 2: 1, 3: 0.98, 4+: 0.96) · servis 1.03
+durum       = 0.5 + 0.5·mech/100 − Σ parça cezası (boyalı 2%, değişen 4%, hasarlı 8%; tavan: 6/15/12%) − min(tramer/taban·0.5, 0.25)
+piyasa      = fx · talep[segment] · haber çarpanı   (her gün ±%2 rastgele yürüyüş)
+gerçekDeğer = taban · yaşÇarpanı · kmÇarpanı · belge · durum · piyasa
 görünenDeğer = gizli kusurlar hariç hesap (ekspertiz bunları ortaya çıkarır)
 ```
 Gizli kusurlar ilan oluşturulurken zarla belirlenir. Ekspertiz yeni zar atmaz, sadece gösterir; böylece kaydı yeniden yüklemek işe yaramaz.
@@ -106,19 +108,23 @@ teklif < S·0.8 (hakaret) → ruh hali −25; normal tur → −5; ruh hali 0 �
 ```
 
 **Müşteri akışı (saat başına Poisson):**
-`λ = 0.6 · (1 + itibar/100) · (1 + 0.15·tabela) · min(vitrindeki araç, 6)/3 · fiyatÇekiciliği`
+`λ = 0.6 · (1 + itibar/100) · (1 + 0.1·tabela) · min(vitrindeki araç, 6)/3 · ort(fiyatÇekiciliği² · ilgi) · mevsim · haber`
+
+`ilgi = model.popülerlik · renk çekiciliği · (otomatik 1.1) · (10 günden uzun vitrinde 0.85) / 1.1`. Fiyatı düşürülen ilan tazelenir. Mevsim: Oca 0.85, Şub 0.9, Mar 1.05, Nis–May 1.1, Haz 1.05, Tem 1, Ağu 0.95, Eyl 1.05, Eki 1, Kas–Ara 0.95.
+
+**Galeri giderleri:** alışta noter 3.500 TL (satışta alıcı öder). Hafta sonunda kira `12.000 + 4.000·(park − 3) + 5.000·(lift − 1)` ve elektrik-su `2.500 + 1.000·lift + 800·tabela`.
 Sıradaki müşterinin ne zaman geleceği ekranda gösterilir. Müşteri hiçbir zaman parayla satılmaz.
 
 **Saat:** 1 oyun saati 30 sn sürer (09:00–19:00 arası 5 dk). 19:00'da galeri kapanır ama oyuncu garajda ve evrakta çalışmaya devam eder. Gün ancak oyuncu "Günü bitir"e basınca biter. Böylece "çok çabuk akşam oluyor" şikayeti çözülür. Zaman, sayaç tikleriyle değil zaman damgasıyla hesaplanır; arka plandaki sekmede kayma olmaz.
 
-**Ekspertiz:** beyan değerinin %0,3'ü (1.500–8.000 TL). **Tamir:** hasarlı parça boya (→ boyalı, tabanın %2'si) ya da orijinal parça (→ orijinal, %6), mekanik `(95 − mech)·taban·0.002` ile %95'e. Süre 30 sn ile 3 dk arası (lift sayısı kadar paralel). Reklam süreyi yalnızca kısaltır; reklamsız da adil.
+**Ekspertiz:** beyan değerinin %0,3'ü (1.500–8.000 TL). **Tamir:** ücretler aşınmış tabandan (taban · yaş · km): hasarlı parça boya (→ boyalı, %2) ya da orijinal parça (→ orijinal, %6), mekanik `(95 − mech)·aşınmışTaban·0.002` ile %95'e. Süre 30 sn ile 3 dk arası (lift sayısı kadar paralel). Reklam süreyi yalnızca kısaltır; reklamsız da adil.
 
 **Vergi**
 ```
 faturalı satış : kâr vergisi = max(0, satış − alış − masraf) · %20; hafta sonunda ödenir
-faturasız satış: vergi yok; risk += 0.04 + fiyat/25.000.000 ; muhasebeci bu artışı %25/%50/%75 azaltır
+faturasız satış: vergi yok; risk += 0.06 + fiyat/25.000.000 (her satış noterden geçer, iz bırakır); muhasebeci bu artışı %25/%50/%75 azaltır
 haftalık denetim: olasılık = risk (en fazla 0.6); yalnızca o haftanın faturasız kayıtlarına bakar. Yakalanırsa:
-                  ceza = kaçan vergi × 2, itibar −10, risk sıfırlanır
+                  ceza = kaçan vergi × 3 (vergi ziyaı + kaçakçılık), itibar −10, risk sıfırlanır
 temiz hafta     : risk × 0.5, kayıt sıfırlanır
 ```
 Hedef: Ara sıra faturasız satmak kârlı, sürekli yapmak zararlı olsun. Bunu denge testi doğrular.
@@ -147,7 +153,7 @@ Kurallar:
 
 | # | yerleşim | ekran | ödül | günlük limit |
 | --- | --- | --- | --- | --- |
-| 1 | Satış kârına +%30 | S11 | kârın %30'u (en fazla 20.000 TL × seviye); 2x ve +%50 denge testinde fazla geldi | 3 |
+| 1 | Satış kârına +%20 | S11 | kârın %20'si (en fazla 12.000 TL × seviye); 2x, +%50, +%30 denge testinde fazla geldi | 3 |
 | 2 | Ücretsiz ekspertiz | S06 | gizli kusurları göster | 3 |
 | 3 | Tamiri bitir | S09 | anında bitir | 3 |
 | 4 | 2x çevrimdışı kazanç | S20 | ×2 | 1 |
@@ -156,13 +162,13 @@ Kurallar:
 | 7 | Avukat | S13 | ceza −%50 | 1 |
 | 8 | Şans çarkı | S17 | çevirme hakkı (biriktirilir, en fazla 30) | 2 (+1 ücretsiz) |
 | 9 | Nadir araç ilanı | S17 | koleksiyonluk araç ilana düşer (yine satın alınır) | 1 |
-| 10 | Gün sonu bonusu | S19 | günün net kârının (kâr − ekspertiz/tamir) %20'si, en fazla 30.000 TL × seviye | 1 |
+| 10 | Gün sonu bonusu | S19 | günün net kârının (kâr − noter/ekspertiz/tamir) %15'i, en fazla 25.000 TL × seviye | 1 |
 | 11 | Pazarlığı kurtar | S07 | masadan kalkan müşteri geri döner, ruh hali +30 | 2 |
 | 12 | Piyasa kulisi | S16 | yarın hangi segmentin yükseleceği | 1 |
 
-M2b'de 1, 2, 3, 5, 6, 7, 10 çalışıyor (günde 15 hak); 4, 8, 9, 11, 12 M3'te. **Günlük reklam sandığı:** 3, 6 ve 10 reklamda bronz, gümüş ve altın sandık açılır: 5.000 / 10.000 / 20.000 TL (seviye başına +%25), 5 / 10 / 20 XP, altında itibar +1. Bu sandık, gönüllü 10 reklam hedefinin asıl kaldıracıdır.
+M2b'de 1, 2, 3, 5, 6, 7, 10 çalışıyor (günde 15 hak); 4, 8, 9, 11, 12 M3'te. **Günlük reklam sandığı:** 3, 6 ve 10 reklamda bronz, gümüş ve altın sandık açılır: 4.000 / 8.000 / 16.000 TL (seviye başına +%25), 5 / 10 / 20 XP, altında itibar +1. Bu sandık, gönüllü 10 reklam hedefinin asıl kaldıracıdır.
 
-**Denge hedefi:** Her gün bütün reklamları izleyen oyuncu 30 günde reklamsız oyuncudan %25–80 fazla kazansın (bileşik etki dahil). Reklamsız oynayan da ilerleyebilmeli. 30 günlük simülasyon testi ölçer; M2b sonucu: +%67.
+**Denge hedefi:** Her gün bütün reklamları izleyen oyuncu 30 günde reklamsız oyuncudan %25–100 fazla kazansın, yani en fazla 2 kat hızlı ilerlesin (bileşik etki dahil). Reklamsız oynayan da ilerleyebilmeli. 30 günlük simülasyon testi ölçer; M2b: +%67, M3a-1 (giderler eklendi): +%89.
 
 **VIP:** Her yerleşimin ödülü reklamsız verilir, limitler aynı kalır. Hiçbir koşulda reklam çıkmaz.
 

@@ -28,3 +28,8 @@
 
 **M2b denge notu:** Sandık parası seviyeyle katlanıyor, çağrılan müşteri hep zengin geliyordu; tam reklam izleyen bot 30 günde 3,4 kat kazandı. Sandık seviye başına +%25'e, çağrılan müşteri normal alıcıya indi: fark +%67 (hedef %25–80). Ayrıca tamir ücreti sıfır araç fiyatından hesaplanıyordu; eski araçta bakım aracın değerini aşıyordu. Ücret artık yaş ve kilometreyle aşınmış fiyattan.
 **M2b doğrulama:** 24 motor testi geçti. Tarayıcı testi M2a akışına ek olarak: eğitim adımları kendiliğinden ilerliyor → Hediye → ilan yenileme reklamı → park yeri geliştirme → gün sonu raporu ve bonus reklamı → haber kartı → ayarlardan kaydı indir → yeni oyun → kaydı geri yükle. Konsol hatası ve yatay taşma yok.
+
+**M3a-1 gerçek piyasa (2026-12-05):** Değer artık yıllık km ortalamasına, vitese, renge, ruhsattaki sahip sayısına, servis bakımına ve tavan değişenine bakıyor. Takvim 1 Mart 2026'da başlıyor; yeni yılda araçlar yaşlanıyor, mevsim müşteri akışını değiştiriyor. Model ve renk satış hızını etkiliyor, 10 günü geçen ilan bayatlıyor. Alışta noter, hafta sonunda kira ve faturalar ödeniyor. Kayıt v3→v4.
+**M3a-1 denge notu:** Giderler reklamsız kazancı %27 düşürünce reklamın payı +%126'ya çıktı. Satış bonusu +%30 → +%20, gün sonu %20 → %15, sandık 5/10/20 → 4/8/16 bin: +%89. Az satan oyuncu için sürekli faturasız satmak kârlı çıkmaya başladı. Risk artışı 0,04 → 0,06 (her satış noterden geçer), ceza 2 → 3 kat. Vergi karşılaştırması 5 yerine 12 oyunla ölçülüyor; denetim zarı haftada bir atıldığı için 5 oyun şansa çok açıktı. Sonuç: hep faturasız 35,6 M < faturalı 39,7 M < ara sıra 45,2 M.
+**M3a-1 doğrulama:** 29 motor testi ve tarayıcıda uçtan uca akış geçti; konsol hatası ve yatay taşma yok.
+

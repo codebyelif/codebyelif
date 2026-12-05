@@ -1,5 +1,5 @@
 import { fmtTL } from '../../engine/core';
-import { AD_CAPS, adLeft } from '../../engine/game';
+import { AD_CAPS, adLeft, x2Title } from '../../engine/game';
 import { CHESTS, adsToday, chestClaimed, chestMoney, claimChest, claimQuest, questLabel, questProgress } from '../../engine/progress';
 import type { SaveFile } from '../../engine/types';
 import { useStore } from '../../store';
@@ -7,7 +7,7 @@ import { Stat } from '../components/bits';
 
 /** Reklam hakkı nerede kullanılır */
 const PLACES: [keyof typeof AD_CAPS, string, string][] = [
-  ['x2Sale', 'Satış kârına +%30', 'Galeri, satıştan sonra'],
+  ['x2Sale', x2Title, 'Galeri, satıştan sonra'],
   ['ekspertiz', 'Ücretsiz ekspertiz', 'İlan detayı'],
   ['tamirBitir', 'Tamiri hemen bitir', 'Garaj, tamirdeki araç'],
   ['ilanYenile', 'İlanları yenile', 'İlanlar'],

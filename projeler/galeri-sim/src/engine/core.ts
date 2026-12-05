@@ -38,7 +38,17 @@ export const OPEN_MIN = 9 * 60;
 export const CLOSE_MIN = 19 * 60;
 /** 1 oyun saati = 30 gerçek saniye */
 export const GAME_MIN_PER_SEC = 2;
-export const GAME_YEAR = 2026;
+/** Takvim: 1. gün = 1 Mart 2026; her oyun günü bir takvim günü */
+const START = Date.UTC(2026, 2, 1);
+export const dateOf = (day: number) => new Date(START + (day - 1) * 86_400_000);
+export const yearOf = (day: number) => dateOf(day).getUTCFullYear();
+export const monthOf = (day: number) => dateOf(day).getUTCMonth();
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+export const fmtDate = (day: number, withYear = false) => { const d = dateOf(day); return `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]}${withYear ? ' ' + d.getUTCFullYear() : ''}`; };
+/** Alım satım mevsimi: baharda ve eylülde canlı, kışın durgun (müşteri akışı çarpanı) */
+export const SEASON = [0.85, 0.9, 1.05, 1.1, 1.1, 1.05, 1, 0.95, 1.05, 1, 0.95, 0.95];
+/** Alışta galerinin ödediği noter masrafı (satışta alıcı öder) */
+export const NOTER = 3_500;
 
 export const fmtTL = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n)) + ' TL';
 export const fmtNum = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n));

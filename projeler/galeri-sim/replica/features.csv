@@ -36,7 +36,7 @@ Günlük görevler,engagement,must,no,yes,M2b: günde 3 görev; ödül seviyeyle
 Giriş serisi ödülleri,engagement,should,no,no,
 Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,yes,M2b: 7 adım; oynadıkça geçer; atlanabilir
 Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
-Ödüllü reklam: satış kârına +%30,ads,must,yes,partial,günlük limitli; 2x ve +%50 denge testinde fazla geldi; test reklamı; gerçek ağ M3
+Ödüllü reklam: satış kârına +%20,ads,must,yes,partial,günlük limitli; 2x / +%50 / +%30 denge testinde fazla geldi; test reklamı; gerçek ağ M3
 Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,yes,M2a: ücretsiz ekspertiz 3/gün
 Ödüllü reklam: tamir süresini atla,ads,must,yes,yes,M2a: 3/gün
 Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
@@ -69,3 +69,7 @@ Müşteri geliş göstergesi; müşteri parayla satılmaz,sales,should,no,yes,fi
 Taşmayan para tipi (büyük sayılar),save,must,no,yes,fixes.md #2 – -2.147.000 hatası; M1 + test
 Düşük güç: 30 fps sınırı + arka planda durma,performance,should,no,no,fixes.md #8
 Bekleme süreleri kısa; reklamsız da adil,economy,must,no,no,fixes.md #6
+Gerçekçi değer: yıllık km normu / otomatik primi / renk / sahip sayısı / servis bakımı / tavan değişeni,economy,should,no,yes,M3a-1
+Takvim ve mevsim: yeni yılda araçlar yaşlanır; baharda müşteri çok kışın az,economy,should,no,yes,M3a-1
+Satış hızı: aranan model ve renk çabuk gider; ilan 10 günden sonra bayatlar,economy,should,no,yes,M3a-1
+Galeri giderleri: haftalık kira / elektrik-su / alışta noter,economy,should,no,yes,M3a-1

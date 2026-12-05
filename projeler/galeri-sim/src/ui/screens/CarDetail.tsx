@@ -1,12 +1,12 @@
 import { useState } from 'preact/hooks';
-import { COLOR_NAMES, carTitle } from '../../engine/catalog';
-import { fmtNum, fmtTL, round1000 } from '../../engine/core';
+import { COLOR_NAMES, TAVAN, carTitle } from '../../engine/catalog';
+import { NOTER, fmtNum, fmtTL, round1000 } from '../../engine/core';
 import { AD_CAPS, adLeft, listCar, showroom, startBuy, suggestedAsk, unlistCar } from '../../engine/game';
-import { hasSurprise, shownMech, valueRange } from '../../engine/market';
+import { hasSurprise, shownMech, shownParts, valueRange } from '../../engine/market';
 import { finishRepairNow, inRepair, inspect, inspectCost, repairOptions, startRepair, surprises } from '../../engine/workshop';
 import type { Car } from '../../engine/types';
 import { useStore } from '../../store';
-import { AdButton, CarArt, PartBadges, PartsMap, Plate, Sheet, personaLabel } from '../components/bits';
+import { AdButton, CarArt, PartBadges, PartsMap, Plate, Sheet, appealLabel, kmNote, personaLabel, vitrinDays } from '../components/bits';
 
 /** S05 Araç detayı: ilan, stok, vitrin ve satıldı durumları. S06 ekspertiz ve S09 tamir burada. */
 export function CarDetail({ carId }: { carId: string }) {
@@ -18,6 +18,7 @@ export function CarDetail({ carId }: { carId: string }) {
   const repairing = inRepair(game, carId);
   const parkFull = car.status === 'stok' && showroom(game).length >= game.upgrades.park;
   const profitAtAsk = ask - car.boughtFor - car.spent;
+  const km = kmNote(game, car), days = vitrinDays(game, car);
 
   return (
     <Sheet title={carTitle(car.modelId)} onClose={close}>
@@ -27,11 +28,18 @@ export function CarDetail({ carId }: { carId: string }) {
       <dl class="specs">
         <div><dt>Model yılı</dt><dd class="num">{car.year}</dd></div>
         <div><dt>Kilometre</dt><dd class="num">{fmtNum(car.km)} km</dd></div>
+        <div><dt>Yılda ortalama</dt><dd class={`num${km.tone ? ' delta--' + km.tone : ''}`}>{fmtNum(km.per)} km · {km.label}</dd></div>
+        <div><dt>Ruhsat</dt><dd>{car.owners === 1 ? 'Tek sahibinden' : `${car.owners}. sahibi`}</dd></div>
+        <div><dt>Servis bakımı</dt><dd>{car.service ? 'Kayıtlı' : 'Yok'}</dd></div>
         <div><dt>Yakıt</dt><dd>{car.fuel}</dd></div>
         <div><dt>Vites</dt><dd>{car.gear}</dd></div>
         <div><dt>Mekanik{car.inspected ? '' : ' (beyan)'}</dt><dd class="num">%{shownMech(car)}</dd></div>
         <div><dt>Piyasa</dt><dd class="num">{fmtNum(lo / 1000)}–{fmtNum(hi / 1000)} bin TL</dd></div>
+        <div><dt>Alıcı ilgisi</dt><dd>{appealLabel(game, car)}</dd></div>
+        {days !== null && <div><dt>Vitrinde</dt><dd class="num">{days ? `${days} gündür` : 'bugün kondu'}</dd></div>}
       </dl>
+      {shownParts(car)[TAVAN] === 'd' && <p class="small" style={{ margin: 0 }}><b>Tavan değişen:</b> araç takla atmış olabilir. Piyasada en ağır kusurdur; fiyat buna göre düşük.</p>}
+      {days !== null && days > 10 && <p class="muted small" style={{ margin: 0 }}>İlan bayatladı, alıcılar daha az ilgileniyor. Fiyatı düşürürsen ilan tazelenir.</p>}
       <PartBadges car={car} />
       {car.status !== 'satildi' && <PartsMap car={car} />}
 
@@ -42,6 +50,7 @@ export function CarDetail({ carId }: { carId: string }) {
             <span>Satıcı: <b>{game.npcs[listing.sellerId]?.name}</b> <span class="muted">· {personaLabel(game.npcs[listing.sellerId]?.persona ?? 'acemi')}</span></span>
             <span class="money num" style={{ color: 'var(--c-text)' }}>{fmtTL(listing.price)}</span>
           </p>
+          <span class="muted small">Alışta noter masrafı {fmtTL(NOTER)} senden; satışta alıcıdan.</span>
           <button class="btn btn--primary" onClick={() => { act((s) => startBuy(s, carId)); close(); }}>Pazarlık et</button>
         </div>
       )}

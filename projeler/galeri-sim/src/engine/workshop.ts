@@ -56,7 +56,7 @@ function apply(c: Car, kind: RepairKind, part: number): void {
 /** Hasarlı parça: boya (ucuz, boyalı kalır) ya da orijinal parça (pahalı, temiz). Mekanik %95'e çıkar.
  *  Ücretler aracın yaşına ve kilometresine göre: eski araçta işçilik de ucuz. */
 export function repairOptions(s: SaveFile, c: Car): RepairOption[] {
-  const base = wornBase(c), now = carValue(s, c);
+  const base = wornBase(s, c), now = carValue(s, c);
   const opts: Omit<RepairOption, 'gain'>[] = [];
   c.parts.forEach((p, i) => {
     if (p !== 'h') return;

@@ -1,4 +1,4 @@
-import { fmtClock, fmtTL, round1000 } from '../engine/core';
+import { fmtClock, fmtDate, fmtTL, round1000 } from '../engine/core';
 import { AD_CAPS, adLeft, isOpen, needXp } from '../engine/game';
 import { resolveAudit } from '../engine/tax';
 import { useStore, type Tab } from '../store';
@@ -30,8 +30,8 @@ export function App() {
         <span class="money num" aria-label="Kasa">{fmtTL(p.money)}</span>
         <Stat label="İtibar" value={p.rep} />
         <span class="clock">
-          Gün {p.day} · {fmtClock(p.minute)}{!isOpen(game) && ' · kapalı'}
-          <small class="lv">Sv {p.level} · {p.xp}/{needXp(p.level)} XP</small>
+          {fmtDate(p.day)} · {fmtClock(p.minute)}{!isOpen(game) && ' · kapalı'}
+          <small class="lv">Gün {p.day} · Sv {p.level} · {p.xp}/{needXp(p.level)} XP</small>
         </span>
         <button class="gear" aria-label="Ayarlar" onClick={() => useStore.getState().openSheet('ayarlar')}><Icon name="gear" /></button>
       </header>
@@ -80,7 +80,7 @@ function Denetim() {
   return (
     <Sheet title="Maliye denetimi" onClose={() => { /* karar vermeden kapanmaz */ }}>
       <h2 class="modal__title">Maliye denetimi</h2>
-      <p style={{ margin: 0 }}>Müfettiş faturasız satışlardan <b class="num">{fmtTL(a.evaded)}</b> vergi kaçtığını buldu. Ceza kaçan verginin 2 katı: <b class="num">{fmtTL(a.fine)}</b>. İtibarın 10 puan düştü.</p>
+      <p style={{ margin: 0 }}>Müfettiş faturasız satışlardan <b class="num">{fmtTL(a.evaded)}</b> vergi kaçtığını buldu. Ceza kaçan verginin 3 katı: <b class="num">{fmtTL(a.fine)}</b>. İtibarın 10 puan düştü.</p>
       <AdButton title="Avukat tut" reward={`Ceza yarıya iner: ${fmtTL(half)}`} left={adLeft(game, 'avukat')} cap={AD_CAPS.avukat} onClick={() => watchAd('avukat', (s) => resolveAudit(s, true))} />
       <button class="btn btn--primary" onClick={() => act((s) => resolveAudit(s))}>Cezayı öde · {fmtTL(a.fine)}</button>
       {a.fine > game.player.money && <p class="muted small" style={{ margin: 0 }}>Kasa eksiye düşecek. Araç satarak kapatırsın; o zamana kadar alım yapamazsın.</p>}

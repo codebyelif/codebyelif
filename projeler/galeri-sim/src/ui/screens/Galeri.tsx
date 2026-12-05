@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { carTitle } from '../../engine/catalog';
 import { fmtClock, fmtTL } from '../../engine/core';
-import { AD_CAPS, adLeft, callCustomer, canCallCustomer, claimX2Sale, endDay, isOpen, owned, showroom, startSell, x2Bonus } from '../../engine/game';
+import { AD_CAPS, adLeft, callCustomer, canCallCustomer, claimX2Sale, endDay, x2Title, isOpen, owned, showroom, startSell, x2Bonus } from '../../engine/game';
 import { activeNews, newsEffect } from '../../engine/news';
 import { useStore } from '../../store';
 import { AdButton, CarArt, personaLabel } from '../components/bits';
@@ -73,7 +73,7 @@ export function Galeri() {
               <span class={`delta num ${sale.profit >= 0 ? 'delta--up' : 'delta--down'}`}>{sale.profit >= 0 ? '+' : '−'}{fmtTL(Math.abs(sale.profit))}</span>
             </p>
             {bonus > 0 && !sale.bonusClaimed && (
-              <AdButton title="Satış kârına +%30" reward={`+${fmtTL(bonus)}`} left={left} cap={AD_CAPS.x2Sale} onClick={() => watchAd('x2Sale', (s) => claimX2Sale(s))} />
+              <AdButton title={x2Title} reward={`+${fmtTL(bonus)}`} left={left} cap={AD_CAPS.x2Sale} onClick={() => watchAd('x2Sale', (s) => claimX2Sale(s))} />
             )}
             {sale.bonusClaimed && <p class="muted" style={{ margin: 0 }}>Bonus alındı.</p>}
           </div>

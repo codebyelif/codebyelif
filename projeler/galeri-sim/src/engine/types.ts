@@ -15,6 +15,10 @@ export interface Car {
   parts: PartState[]; mech: number; tramer: TL;
   /** Satıcının beyanı (dolandırıcı gizler; acemi bazen bilmez) */
   declared: PartState[]; mechClaim: number; tramerClaim: TL; inspected: boolean;
+  /** Belgeli bilgiler: ruhsattaki sahip sayısı, servis kayıtları */
+  owners: number; service: boolean;
+  /** Vitrine konduğu gün */
+  listedDay?: number;
   status: CarStatus; boughtFor: TL; spent: TL; ask: TL; seed: number; soldFor?: TL; soldDay?: number;
 }
 export type RepairKind = 'boya' | 'degisim' | 'mekanik';
@@ -30,7 +34,7 @@ export interface Deal {
   /** Satışta evrak: null seçilmedi */
   paper?: null | 'fatura' | 'faturasiz';
 }
-export interface Tx { day: number; type: 'alis' | 'satis' | 'reklam' | 'tamir' | 'ekspertiz' | 'vergi' | 'ceza' | 'gelistirme' | 'gorev'; amount: TL; carId?: string }
+export interface Tx { day: number; type: 'alis' | 'satis' | 'reklam' | 'tamir' | 'ekspertiz' | 'vergi' | 'ceza' | 'gelistirme' | 'gorev' | 'noter' | 'gider'; amount: TL; carId?: string }
 export type UpgradeKey = 'park' | 'lift' | 'acc' | 'sign';
 export type QuestKind = 'sat' | 'al' | 'ekspertiz' | 'tamir' | 'kar' | 'fatura';
 export interface Quest { kind: QuestKind; target: number; reward: TL; claimed: boolean }
@@ -41,7 +45,7 @@ export interface Report { day: number; sales: number; profit: TL; costs: TL; mon
 export interface LastSale { carId: string; profit: TL; bonusClaimed: boolean }
 
 export interface SaveFile {
-  v: 3;
+  v: 4;
   rng: number;
   nextId: number;
   player: { money: TL; rep: number; xp: number; level: number; day: number; minute: number };
