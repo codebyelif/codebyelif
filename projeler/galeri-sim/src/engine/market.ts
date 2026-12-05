@@ -1,5 +1,6 @@
 import { BUYER_PERSONAS, MODELS, NAMES, PART_COUNT, PERSONAS, SELLER_PERSONAS, modelById } from './catalog';
 import { GAME_YEAR, between, clamp, int, newId, pick, rand, round1000, weighted } from './core';
+import { marketFactor } from './news';
 import type { Car, CarStatus, Npc, PartState, Persona, SaveFile, TL } from './types';
 
 /** architecture.md "Araç değeri" */
@@ -10,7 +11,7 @@ function valueOf(s: SaveFile, c: Car, parts: PartState[], mech: number, tramer: 
   const kmF = clamp(1 - c.km / 600_000, 0.4, 1);
   const pen = parts.reduce((a, p) => a + (p === 'b' ? 0.02 : p === 'd' ? 0.04 : p === 'h' ? 0.08 : 0), 0);
   const cond = Math.max(0.2, 0.5 + (0.5 * mech) / 100 - pen - Math.min((tramer / m.base) * 0.5, 0.25));
-  return round1000(m.base * ageF * kmF * cond * s.market.fx * s.market.demand[m.segment]);
+  return round1000(m.base * ageF * kmF * cond * s.market.fx * s.market.demand[m.segment] * marketFactor(s, m.segment, c.fuel));
 }
 /** Gerçek değer: alıcılar kendi ekspertizini yaptırır, buna göre öder */
 export const carValue = (s: SaveFile, c: Car): TL => valueOf(s, c, c.parts, c.mech, c.tramer);
@@ -47,8 +48,8 @@ export function makeCar(s: SaveFile, status: CarStatus): Car {
   };
 }
 
-export function makeNpc(s: SaveFile, role: 'seller' | 'buyer'): Npc {
-  const persona = weighted(s, (role === 'seller' ? SELLER_PERSONAS : BUYER_PERSONAS).map((p) => [p, PERSONAS[p].weight] as [Persona, number]));
+export function makeNpc(s: SaveFile, role: 'seller' | 'buyer', forced?: Persona): Npc {
+  const persona = forced ?? weighted(s, (role === 'seller' ? SELLER_PERSONAS : BUYER_PERSONAS).map((p) => [p, PERSONAS[p].weight] as [Persona, number]));
   const npc = { id: newId(s, 'n'), name: pick(s, NAMES), persona };
   s.npcs[npc.id] = npc;
   return npc;

@@ -30,11 +30,18 @@ export interface Deal {
   /** Satışta evrak: null seçilmedi */
   paper?: null | 'fatura' | 'faturasiz';
 }
-export interface Tx { day: number; type: 'alis' | 'satis' | 'reklam' | 'tamir' | 'ekspertiz' | 'vergi' | 'ceza'; amount: TL; carId?: string }
+export interface Tx { day: number; type: 'alis' | 'satis' | 'reklam' | 'tamir' | 'ekspertiz' | 'vergi' | 'ceza' | 'gelistirme' | 'gorev'; amount: TL; carId?: string }
+export type UpgradeKey = 'park' | 'lift' | 'acc' | 'sign';
+export type QuestKind = 'sat' | 'al' | 'ekspertiz' | 'tamir' | 'kar' | 'fatura';
+export interface Quest { kind: QuestKind; target: number; reward: TL; claimed: boolean }
+/** Gün içi sayaçlar: görevler ve gün sonu raporu bunlardan beslenir */
+export interface DayStats { sales: number; profit: TL; bought: number; inspected: number; repairs: number; faturali: number; costs: TL; startMoney: TL; startRep: number }
+export interface News { id: string; day: number; until: number }
+export interface Report { day: number; sales: number; profit: TL; costs: TL; money: TL; rep: number; bonus: TL; bonusClaimed: boolean; news: string | null; events: string[] }
 export interface LastSale { carId: string; profit: TL; bonusClaimed: boolean }
 
 export interface SaveFile {
-  v: 2;
+  v: 3;
   rng: number;
   nextId: number;
   player: { money: TL; rep: number; xp: number; level: number; day: number; minute: number };
@@ -47,12 +54,20 @@ export interface SaveFile {
   deal: Deal | null;
   ledger: Tx[];
   market: { fx: number; demand: Record<Segment, number> };
-  upgrades: { park: number; lift: number };
+  /** park: vitrin yeri, lift: paralel tamir, acc: muhasebeci, sign: ışıklı tabela */
+  upgrades: Record<UpgradeKey, number>;
   repairs: Repair[];
   /** pending: hafta sonu ödenecek vergi; evaded: faturasız satışlarla kaçan vergi; risk: haftalık denetim olasılığı */
   tax: { pending: TL; evaded: TL; risk: number };
   audit: null | { fine: TL; evaded: TL };
-  ads: { date: string; counts: Record<string, number> };
+  ads: { date: string; counts: Record<string, number>; chests?: number[] };
+  today: DayStats;
+  quests: Quest[];
+  news: News[];
+  /** Biten günün raporu; oyuncu kapatana kadar gösterilir */
+  report: Report | null;
+  /** Eğitim adımı; null: bitti ya da atlandı */
+  tutorial: number | null;
   lastSale: LastSale | null;
   meta: { createdAt: number; updatedAt: number };
 }

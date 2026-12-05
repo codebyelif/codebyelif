@@ -60,7 +60,7 @@ export function Galeri() {
               <span class={`delta num ${sale.profit >= 0 ? 'delta--up' : 'delta--down'}`}>{sale.profit >= 0 ? '+' : '−'}{fmtTL(Math.abs(sale.profit))}</span>
             </p>
             {bonus > 0 && !sale.bonusClaimed && (
-              <AdButton title="Satış kârına +%50" reward={`+${fmtTL(bonus)}`} left={left} cap={AD_CAPS.x2Sale} onClick={() => watchAd('x2Sale', (s) => claimX2Sale(s))} />
+              <AdButton title="Satış kârına +%30" reward={`+${fmtTL(bonus)}`} left={left} cap={AD_CAPS.x2Sale} onClick={() => watchAd('x2Sale', (s) => claimX2Sale(s))} />
             )}
             {sale.bonusClaimed && <p class="muted" style={{ margin: 0 }}>Bonus alındı.</p>}
           </div>

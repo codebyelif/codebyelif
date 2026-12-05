@@ -19,8 +19,10 @@ export function inspect(s: SaveFile, carId: string, viaAd = false, today = local
     if (cost > s.player.money) return [{ kind: 'bad', text: 'Ekspertiz için kasada para yok.' }];
     addMoney(s, -cost);
     log(s, { day: s.player.day, type: 'ekspertiz', amount: -cost, carId });
+    s.today.costs += cost;
   }
   c.inspected = true;
+  s.today.inspected++;
   if (!hasSurprise(c)) return [{ kind: 'ok', text: 'Ekspertiz temiz çıktı, satıcı doğru söylemiş.' }];
   const seller = s.npcs[listing.sellerId];
   listing.price = Math.min(listing.price, round1000(carValue(s, c) * PERSONAS[seller?.persona ?? 'acemi'].sellAnchor[1]));
@@ -79,6 +81,8 @@ export function startRepair(s: SaveFile, carId: string, kind: RepairKind, part: 
   if (o.cost > s.player.money) return [{ kind: 'bad', text: 'Tamir için kasada para yok.' }];
   addMoney(s, -o.cost);
   c.spent += o.cost;
+  s.today.repairs++;
+  s.today.costs += o.cost;
   log(s, { day: s.player.day, type: 'tamir', amount: -o.cost, carId });
   s.repairs.push({ carId, kind, part, cost: o.cost, endsAt: now + o.secs * 1000, total: o.secs * 1000 });
   return [{ kind: 'ok', text: `${o.label} başladı.` }];

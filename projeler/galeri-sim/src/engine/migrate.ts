@@ -1,3 +1,4 @@
+import { freshDay, rollQuests } from './progress';
 import type { SaveFile } from './types';
 
 /** Eski kayıtları güncel şemaya taşır. Tanımadığı sürümde null döner (kayıt bozuk sayılır). */
@@ -15,5 +16,15 @@ export function migrate(raw: unknown): SaveFile | null {
     f.audit = null;
     f.v = 2;
   }
-  return f.v === 2 ? (f as SaveFile) : null;
+  if (f.v === 2) {
+    f.upgrades = { acc: 0, sign: 0, ...f.upgrades };
+    f.ads = { chests: [], ...f.ads };
+    f.today = freshDay(f as SaveFile);
+    rollQuests(f as SaveFile);
+    f.news = [];
+    f.report = null;
+    f.tutorial = null; // mevcut oyuncu eğitimi görmez
+    f.v = 3;
+  }
+  return f.v === 3 ? (f as SaveFile) : null;
 }

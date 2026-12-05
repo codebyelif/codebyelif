@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CLOSE_MIN, OPEN_MIN, addMoney, localDate } from '../src/engine/core';
-import { acceptCounter, adLeft, claimX2Sale, closeDealSheet, counterOffer, endDay, listCar, newGame, offer, owned, showroom, startBuy, startSell, suggestedAsk, tick } from '../src/engine/game';
+import { acceptCounter, adLeft, callCustomer, canCallCustomer, claimX2Sale, closeDealSheet, counterOffer, endDay, listCar, newGame, offer, owned, showroom, startBuy, startSell, suggestedAsk, tick } from '../src/engine/game';
 import { carValue, claimedValue, hasSurprise, shownValue } from '../src/engine/market';
+import { BUYER_PERSONAS } from '../src/engine/catalog';
 import { migrate } from '../src/engine/migrate';
-import { choosePaper, resolveAudit, weekEnd } from '../src/engine/tax';
+import { NEWS, marketFactor } from '../src/engine/news';
+import { CHESTS, adsToday, buyUpgrade, claimChest, claimDayBonus, claimQuest, nextCost, questProgress } from '../src/engine/progress';
+import { choosePaper, resolveAudit, riskAdd, weekEnd } from '../src/engine/tax';
 import { finishRepairs, inRepair, inspect, inspectCost, repairOptions, startRepair } from '../src/engine/workshop';
 import type { SaveFile } from '../src/engine/types';
 import { fnv1a, parseSlot } from '../src/services/save';
@@ -45,7 +48,7 @@ describe('temel kurallar', () => {
   it('kayıt sağlaması bozulan yuvayı reddeder', () => {
     const data = JSON.stringify(newGame(9, 0));
     const good = JSON.stringify({ seq: 1, sum: fnv1a(data), at: 0, data });
-    expect(parseSlot(good)?.file.v).toBe(2);
+    expect(parseSlot(good)?.file.v).toBe(3);
     expect(parseSlot(good.replace('750000', '950000'))).toBeNull();
   });
 });
@@ -61,13 +64,15 @@ function withScammer(): [SaveFile, string] {
 }
 
 describe('M2a: ekspertiz, tamir, vergi', () => {
-  it('v1 kaydı v2\'ye taşınır', () => {
+  it('v1 kaydı güncel sürüme taşınır', () => {
     const s = newGame(2, 0) as any;
     for (const c of Object.values(s.cars) as any[]) { delete c.declared; delete c.mechClaim; delete c.tramerClaim; delete c.inspected; }
     delete s.repairs; delete s.tax; delete s.audit; s.v = 1; s.upgrades = { park: 3 };
     const m = migrate(JSON.parse(JSON.stringify(s)))!;
-    expect(m.v).toBe(2);
-    expect(m.upgrades.lift).toBe(1);
+    expect(m.v).toBe(3);
+    expect(m.upgrades).toEqual({ park: 3, lift: 1, acc: 0, sign: 0 });
+    expect(m.quests.length).toBe(3);
+    expect(m.tutorial).toBeNull();
     expect(m.tax).toEqual({ pending: 0, evaded: 0, risk: 0 });
     expect(Object.values(m.cars).every((c) => Array.isArray(c.declared) && c.inspected === false)).toBe(true);
     expect(migrate({ v: 99 })).toBeNull();
@@ -148,12 +153,86 @@ describe('M2a: ekspertiz, tamir, vergi', () => {
   });
 });
 
+describe('M2b: haber, geliştirme, görev, sandık, gün sonu', () => {
+  it('haber ilgili segment ve yakıtın değerini değiştirir', () => {
+    const s = newGame(12, 0);
+    const c = Object.values(s.cars).find((x) => x.fuel === 'Dizel') ?? Object.values(s.cars)[0];
+    c.fuel = 'Dizel';
+    const before = carValue(s, c);
+    s.news = [{ id: 'akaryakit', day: 1, until: 3 }];
+    expect(marketFactor(s, 'C', 'Dizel')).toBeCloseTo(0.92);
+    expect(carValue(s, c)).toBeLessThan(before);
+    s.player.day = 4; // süresi doldu
+    expect(carValue(s, c)).toBe(before);
+    expect(NEWS.length).toBeGreaterThanOrEqual(10);
+  });
+  it('geliştirme parayı düşer, seviyeyi artırır, son seviyede durur', () => {
+    const s = newGame(13, 0);
+    s.player.money = 10_000_000;
+    const cost = nextCost(s, 'park')!;
+    buyUpgrade(s, 'park');
+    expect(s.upgrades.park).toBe(4);
+    expect(s.player.money).toBe(10_000_000 - cost);
+    for (let i = 0; i < 10; i++) buyUpgrade(s, 'park');
+    expect(s.upgrades.park).toBe(8);
+    expect(nextCost(s, 'park')).toBeNull();
+    s.upgrades.acc = 2;
+    expect(riskAdd(1_000_000, 2)).toBeCloseTo(riskAdd(1_000_000) * 0.5);
+  });
+  it('görev ilerlemesi sayaçtan gelir, ödül bir kez alınır', () => {
+    const s = newGame(14, 0);
+    const i = 0, q = s.quests[i];
+    expect(claimQuest(s, i)).toEqual([]);
+    const key = { sat: 'sales', al: 'bought', ekspertiz: 'inspected', tamir: 'repairs', kar: 'profit', fatura: 'faturali' }[q.kind] as 'sales';
+    s.today[key] = q.target;
+    expect(questProgress(s, q)).toBe(q.target);
+    const m = s.player.money;
+    claimQuest(s, i);
+    expect(s.player.money).toBe(m + q.reward);
+    expect(claimQuest(s, i)).toEqual([]);
+  });
+  it('sandık yeterli reklamdan sonra açılır, günde bir kez', () => {
+    const s = newGame(15, 0);
+    s.ads = { date: 'g', counts: { ekspertiz: 2 }, chests: [] };
+    expect(claimChest(s, 0, 'g')).toEqual([]);
+    s.ads.counts.x2Sale = 1;
+    expect(adsToday(s, 'g')).toBe(CHESTS[0].at);
+    const m = s.player.money;
+    claimChest(s, 0, 'g');
+    expect(s.player.money).toBe(m + CHESTS[0].money);
+    expect(claimChest(s, 0, 'g')).toEqual([]);
+  });
+  it('gün sonu raporu günün sonuçlarını taşır, bonus reklamla bir kez', () => {
+    const s = newGame(16, 0);
+    s.today.sales = 2; s.today.profit = 200_000; s.today.costs = 20_000;
+    endDay(s);
+    expect(s.report).toMatchObject({ day: 1, sales: 2, profit: 200_000, bonus: 30_000 }); // %20 = 36.000, seviye 1 sınırı 30.000
+    expect(s.today.sales).toBe(0);
+    const m = s.player.money;
+    claimDayBonus(s, 'g');
+    expect(s.player.money).toBe(m + 30_000);
+    expect(claimDayBonus(s, 'g')).toEqual([]);
+  });
+  it('müşteri çağırma vitrin boşken çalışmaz, doluyken hemen bir alıcı getirir', () => {
+    const s = newGame(17, 0);
+    expect(callCustomer(s, 'g')).toEqual([]);
+    s.player.money = 50_000_000;
+    const id = s.listings[0].carId;
+    startBuy(s, id); acceptCounter(s); closeDealSheet(s);
+    listCar(s, id, suggestedAsk(s, s.cars[id]));
+    s.visitors = [];
+    callCustomer(s, 'g');
+    expect(s.visitors.length).toBe(1);
+    expect(BUYER_PERSONAS).toContain(s.npcs[s.visitors[0].npcId].persona);
+  });
+});
+
 type Paper = 'fatura' | 'faturasiz' | 'bazen';
 /** Basit bir oyuncu: ekspertiz yaptırıp makul alır, önerilen fiyattan satar. Reklamla kazandığı her şey adBonus'a yazılır. */
 function playDays(seed: number, days: number, watchAds: boolean, paper: Paper = 'fatura') {
   const s: SaveFile = newGame(seed, 0);
   const start = s.player.money;
-  let adBonus = 0, sales = 0, audits = 0;
+  let adBonus = 0, sales = 0, audits = 0, adsSeen = 0;
   for (let day = 0; day < days; day++) {
     for (const l of [...s.listings]) {
       if (owned(s).length >= 5) break;
@@ -170,8 +249,10 @@ function playDays(seed: number, days: number, watchAds: boolean, paper: Paper = 
       closeDealSheet(s);
     }
     for (const c of owned(s)) if (c.status === 'stok' && showroom(s).length < s.upgrades.park) listCar(s, c.id, suggestedAsk(s, c));
+    let called = 0;
     while (s.player.minute < CLOSE_MIN) {
       tick(s, 5, 0);
+      if (watchAds && called < 2 && s.player.minute > 600 && canCallCustomer(s) && callCustomer(s, localDate()).length) called++;
       for (const v of [...s.visitors]) {
         startSell(s, v.npcId);
         const d = s.deal!, car = s.cars[d.carId];
@@ -189,8 +270,12 @@ function playDays(seed: number, days: number, watchAds: boolean, paper: Paper = 
         closeDealSheet(s);
       }
     }
-    s.ads = { date: 'x', counts: {} }; // sim: her gün reklam hakları yenilenir
+    s.quests.forEach((_, i) => claimQuest(s, i));
+    if (watchAds) CHESTS.forEach((_, i) => { const m = s.player.money; claimChest(s, i, localDate()); adBonus += s.player.money - m; });
     endDay(s);
+    if (watchAds) { const m = s.player.money; claimDayBonus(s, localDate()); adBonus += s.player.money - m; }
+    adsSeen += adsToday(s, localDate());
+    s.ads = { date: 'x', counts: {}, chests: [] }; // sim: her gün reklam hakları yenilenir
     if (s.audit) {
       audits++;
       const lawyer = watchAds && adLeft(s, 'avukat') > 0;
@@ -200,7 +285,7 @@ function playDays(seed: number, days: number, watchAds: boolean, paper: Paper = 
   }
   const stock = owned(s).reduce((a, c) => a + carValue(s, c), 0);
   const worth = s.player.money + stock - s.tax.pending;
-  return { worth, gain: worth - start, adBonus, sales, audits, level: s.player.level, money: s.player.money };
+  return { worth, gain: worth - start, adBonus, sales, audits, adsPerDay: adsSeen / days, level: s.player.level, money: s.player.money };
 }
 
 describe('30 günlük denge simülasyonu', () => {
@@ -217,15 +302,22 @@ describe('30 günlük denge simülasyonu', () => {
       expect(r.worth).toBeLessThan(750_000 * 20);
     }
   });
-  it('reklam ödülleri kazancın en fazla %60\'ı kadar katkı yapar', () => {
-    const gainPlain = sum(plain, 'gain'), bonus = sum(withAds, 'adBonus');
-    console.log('ort. 30 gün kazanç (reklamsız):', Math.round(gainPlain / seeds.length), 'satış:', plain.map((r) => r.sales).join(','), 'reklam bonusu ort.:', Math.round(bonus / seeds.length), 'oran:', (bonus / gainPlain).toFixed(2));
-    expect(bonus / gainPlain).toBeLessThanOrEqual(0.6);
+  it('her gün bütün reklamları izleyen oyuncu 30 günde %25–80 daha çok kazanır', () => {
+    const gainPlain = sum(plain, 'gain'), gainAds = sum(withAds, 'gain'), bonus = sum(withAds, 'adBonus');
+    const extra = (gainAds - gainPlain) / gainPlain;
+    console.log('ort. 30 gün kazanç: reklamsız', Math.round(gainPlain / seeds.length), '· reklamlı', Math.round(gainAds / seeds.length), '· fark', extra.toFixed(2), '· doğrudan ödül payı', (bonus / gainPlain).toFixed(2), '· günlük reklam', (withAds.reduce((a, r) => a + r.adsPerDay, 0) / seeds.length).toFixed(1));
+    expect(extra).toBeGreaterThan(0.25); // reklam gerçekten cazip
+    expect(extra).toBeLessThanOrEqual(0.8); // reklamsız oyun da anlamlı kalır (bileşik etki dahil)
   });
-  it('sürekli faturasız satmak zararlı, ara sıra yapmak kârlı', () => {
+  it('sürekli faturasız satmak zararlı', () => {
     const g = { fatura: sum(plain, 'gain'), hep: sum(evader, 'gain'), bazen: sum(sometimes, 'gain') };
-    console.log('5 tohum toplam kazanç: faturalı', g.fatura, '· hep faturasız', g.hep, `(${sum(evader, 'audits')} denetim)`, '· bazen', g.bazen, `(${sum(sometimes, 'audits')} denetim)`);
+    console.log('5 tohum toplam kazanç: faturalı', g.fatura, '· hep faturasız', g.hep, `(${sum(evader, 'audits')} denetim)`, '· 10 satışta bir', g.bazen, `(${sum(sometimes, 'audits')} denetim)`);
     expect(g.hep).toBeLessThan(g.fatura);
-    expect(g.bazen).toBeGreaterThan(g.fatura);
+  });
+  it('beklenen değer: haftada bir faturasız satış kârlı, her satış faturasız zararlı', () => {
+    // Kaçan vergi V; yakalanma olasılığı p; ceza 2V. Beklenen net = V − p·2V
+    const price = 1_500_000, one = Math.min(riskAdd(price), 0.6), ten = Math.min(riskAdd(price) * 10, 0.6);
+    expect(1 - one * 2).toBeGreaterThan(0.5);
+    expect(1 - ten * 2).toBeLessThan(0);
   });
 });

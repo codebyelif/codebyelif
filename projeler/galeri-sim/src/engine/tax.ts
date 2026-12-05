@@ -7,7 +7,7 @@ export const TAX_RATE = 0.2;
 export const WEEK = 7;
 export const saleTax = (profit: TL): TL => Math.max(0, round1000(profit * TAX_RATE));
 /** Faturasız satışın riske eklediği pay */
-export const riskAdd = (price: TL) => 0.04 + price / 25_000_000;
+export const riskAdd = (price: TL, acc = 0) => (0.04 + price / 25_000_000) * (1 - 0.25 * acc);
 /** Haftalık denetim olasılığı en fazla %60 */
 export const auditChance = (s: SaveFile) => Math.min(s.tax.risk, 0.6);
 /** Hafta sonuna kalan gün (bugün dahil) */
@@ -23,10 +23,11 @@ export function choosePaper(s: SaveFile, paper: 'fatura' | 'faturasiz'): GameEve
   const tax = saleTax(price - car.boughtFor - car.spent);
   if (paper === 'fatura') {
     s.tax.pending += tax;
+    s.today.faturali++;
     return tax ? [{ kind: 'ok', text: `Fatura kesildi. ${fmtTL(tax)} vergi hafta sonunda ödenecek.` }] : [];
   }
   s.tax.evaded += tax;
-  s.tax.risk = Math.min(1, r3(s.tax.risk + riskAdd(price)));
+  s.tax.risk = Math.min(1, r3(s.tax.risk + riskAdd(price, s.upgrades.acc)));
   return [{ kind: 'warn', text: `Faturasız sattın. Denetim riski %${Math.round(auditChance(s) * 100)}.` }];
 }
 

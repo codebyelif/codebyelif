@@ -1,4 +1,4 @@
-import type { SaveFile, TL, Tx } from './types';
+import type { GameEvent, SaveFile, TL, Tx } from './types';
 
 /** mulberry32: durum kayıtta tutulur, yeniden yükleme zarı değiştirmez */
 export function rand(s: { rng: number }): number {
@@ -50,7 +50,7 @@ export function log(s: SaveFile, tx: Tx): void {
 }
 
 /* Ödüllü reklam hakları: yalnızca güçlendirir, hiçbir eylemi kilitlemez */
-export const AD_CAPS: Record<string, number> = { x2Sale: 3, ekspertiz: 3, tamirBitir: 3, avukat: 1 };
+export const AD_CAPS: Record<string, number> = { x2Sale: 3, ekspertiz: 3, tamirBitir: 3, avukat: 1, ilanYenile: 2, musteriCagir: 2, gunSonu: 1 };
 export function adLeft(s: SaveFile, placement: string, today = localDate()): number {
   if (s.ads.date !== today) return AD_CAPS[placement] ?? 0;
   return Math.max(0, (AD_CAPS[placement] ?? 0) - (s.ads.counts[placement] ?? 0));
@@ -58,7 +58,19 @@ export function adLeft(s: SaveFile, placement: string, today = localDate()): num
 /** Hakkı düşer; hak yoksa false */
 export function spendAd(s: SaveFile, placement: string, today = localDate()): boolean {
   if (adLeft(s, placement, today) <= 0) return false;
-  if (s.ads.date !== today) s.ads = { date: today, counts: {} };
+  if (s.ads.date !== today) s.ads = { date: today, counts: {}, chests: [] };
   s.ads.counts[placement] = (s.ads.counts[placement] ?? 0) + 1;
   return true;
+}
+
+export const needXp = (level: number) => Math.round(100 * level ** 1.5);
+export function gainXp(s: SaveFile, xp: number): GameEvent[] {
+  s.player.xp += Math.round(xp);
+  const ev: GameEvent[] = [];
+  while (s.player.xp >= needXp(s.player.level)) {
+    s.player.xp -= needXp(s.player.level);
+    s.player.level++;
+    ev.push({ kind: 'ok', text: `Seviye ${s.player.level}!` });
+  }
+  return ev;
 }

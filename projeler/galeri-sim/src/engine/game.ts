@@ -1,22 +1,27 @@
 import { PERSONAS, SEGMENTS, carTitle } from './catalog';
-import { CLOSE_MIN, GAME_MIN_PER_SEC, OPEN_MIN, addMoney, adLeft, clamp, fmtTL, localDate, log, rand, round1000, spendAd, weighted } from './core';
+import { CLOSE_MIN, GAME_MIN_PER_SEC, OPEN_MIN, addMoney, adLeft, clamp, fmtTL, gainXp, localDate, log, rand, round1000, spendAd, weighted } from './core';
 import { lines } from './lines';
 import { carValue, hasSurprise, makeNpc, refreshListings, shownValue, walkMarket } from './market';
+import { customerFactor, rollNews } from './news';
+import { freshDay, makeReport, rollQuests } from './progress';
 import { WEEK, choosePaper, weekEnd } from './tax';
 import { finishRepairs, inRepair, revealOnPurchase } from './workshop';
-import type { Car, Deal, GameEvent, SaveFile, Segment, TL } from './types';
+import type { Car, Deal, GameEvent, Persona, SaveFile, Segment, TL } from './types';
 
 /* Motor eylemleri: taslak (kopya) durumu değiştirir, olay listesi döndürür. UI'dan bağımsız. */
 
 export function newGame(seed = Date.now() % 2147483647, now = Date.now()): SaveFile {
   const s: SaveFile = {
-    v: 2, rng: seed, nextId: 1,
+    v: 3, rng: seed, nextId: 1,
     player: { money: 750_000, rep: 30, xp: 0, level: 1, day: 1, minute: OPEN_MIN },
     cars: {}, npcs: {}, listings: [], visitors: [], nextCustomerMin: null, deal: null, ledger: [],
     market: { fx: 1, demand: Object.fromEntries(SEGMENTS.map((k) => [k, 1])) as Record<Segment, number> },
-    upgrades: { park: 3, lift: 1 }, repairs: [], tax: { pending: 0, evaded: 0, risk: 0 }, audit: null, ads: { date: localDate(), counts: {} }, lastSale: null,
+    upgrades: { park: 3, lift: 1, acc: 0, sign: 0 }, repairs: [], tax: { pending: 0, evaded: 0, risk: 0 }, audit: null, ads: { date: localDate(), counts: {}, chests: [] }, lastSale: null,
+    today: null!, quests: [], news: [], report: null, tutorial: 0,
     meta: { createdAt: now, updatedAt: now }
   };
+  s.today = freshDay(s);
+  rollQuests(s);
   refreshListings(s);
   return s;
 }
@@ -24,7 +29,7 @@ export function newGame(seed = Date.now() % 2147483647, now = Date.now()): SaveF
 export const showroom = (s: SaveFile): Car[] => Object.values(s.cars).filter((c) => c.status === 'vitrin');
 export const owned = (s: SaveFile): Car[] => Object.values(s.cars).filter((c) => c.status === 'stok' || c.status === 'vitrin');
 export const suggestedAsk = (s: SaveFile, c: Car): TL => round1000(carValue(s, c) * 1.1);
-export const needXp = (level: number) => Math.round(100 * level ** 1.5);
+export { needXp } from './core';
 export const isOpen = (s: SaveFile) => s.player.minute < CLOSE_MIN;
 
 /** Müşteri akışı (saatlik λ): architecture.md */
@@ -32,7 +37,7 @@ export function customerRate(s: SaveFile): number {
   const cars = showroom(s);
   if (!cars.length) return 0;
   const attract = cars.reduce((a, c) => a + clamp(carValue(s, c) / c.ask, 0.5, 1.5) ** 2, 0) / cars.length;
-  return 0.6 * (1 + s.player.rep / 100) * (Math.min(cars.length, 6) / 3) * attract;
+  return 0.6 * (1 + s.player.rep / 100) * (Math.min(cars.length, 6) / 3) * attract * customerFactor(s) * (1 + 0.1 * s.upgrades.sign);
 }
 export function scheduleCustomer(s: SaveFile, fromMin: number): void {
   const rate = customerRate(s);
@@ -40,13 +45,22 @@ export function scheduleCustomer(s: SaveFile, fromMin: number): void {
   s.nextCustomerMin = at < CLOSE_MIN ? Math.round(at) : null;
 }
 
-function spawnVisitor(s: SaveFile, at: number, ev: GameEvent[]): void {
+function spawnVisitor(s: SaveFile, at: number, ev: GameEvent[], persona?: Persona): boolean {
   const cars = showroom(s);
-  if (!cars.length || s.visitors.length >= 2) return;
+  if (!cars.length || s.visitors.length >= 2) return false;
   const car = weighted(s, cars.map((c) => [c, clamp(carValue(s, c) / c.ask, 0.5, 1.5) ** 2] as [Car, number]));
-  const npc = makeNpc(s, 'buyer');
+  const npc = makeNpc(s, 'buyer', persona);
   s.visitors.push({ npcId: npc.id, carId: car.id, leavesMin: at + 120 });
   ev.push({ kind: 'ok', text: `${npc.name} geldi, ${carTitle(car.modelId)} ile ilgileniyor.` });
+  return true;
+}
+/** Reklam: bir alıcı hemen gelir (vitrin boşsa ya da 2 müşteri bekliyorsa olmaz) */
+export const canCallCustomer = (s: SaveFile) => isOpen(s) && showroom(s).length > 0 && s.visitors.length < 2;
+export function callCustomer(s: SaveFile, today = localDate()): GameEvent[] {
+  if (!canCallCustomer(s) || !spendAd(s, 'musteriCagir', today)) return [];
+  const ev: GameEvent[] = [];
+  spawnVisitor(s, s.player.minute, ev);
+  return ev;
 }
 
 /** Gerçek zaman ilerler: 1 sn = 2 oyun dakikası. Galeri 19:00'da kapanır, gün oyuncu isteyince biter. */
@@ -72,16 +86,21 @@ export function tick(s: SaveFile, realSec: number, now = Date.now()): GameEvent[
 }
 
 export function endDay(s: SaveFile): GameEvent[] {
+  closeDealSheet(s);
+  makeReport(s);
   s.player.day++;
   s.player.minute = OPEN_MIN;
   for (const v of s.visitors) delete s.npcs[v.npcId];
   s.visitors = [];
-  closeDealSheet(s);
   walkMarket(s);
+  const news = rollNews(s);
   refreshListings(s);
   scheduleCustomer(s, OPEN_MIN);
   const ev: GameEvent[] = (s.player.day - 1) % WEEK === 0 ? weekEnd(s) : [];
-  return [{ kind: 'ok', text: `${s.player.day}. gün başladı. ${s.listings.length} yeni ilan var.` }, ...ev];
+  if (s.report) { s.report.news = news.length ? s.news[s.news.length - 1].id : null; s.report.events = ev.map((e) => e.text); }
+  s.today = freshDay(s);
+  rollQuests(s);
+  return [{ kind: 'ok', text: `${s.player.day}. gün başladı. ${s.listings.length} yeni ilan var.` }, ...news, ...ev];
 }
 
 /* Vitrin */
@@ -177,6 +196,7 @@ function closeDeal(s: SaveFile, price: TL): GameEvent[] {
     car.boughtFor = price;
     s.listings = s.listings.filter((l) => l.carId !== car.id);
     log(s, { day: s.player.day, type: 'alis', amount: -price, carId: car.id });
+    s.today.bought++;
     const ev: GameEvent[] = [{ kind: 'ok', text: `${title} alındı: ${fmtTL(price)}.` }, ...revealOnPurchase(s, car)];
     car.ask = suggestedAsk(s, car);
     return ev;
@@ -189,6 +209,8 @@ function closeDeal(s: SaveFile, price: TL): GameEvent[] {
   log(s, { day: s.player.day, type: 'satis', amount: price, carId: car.id });
   s.visitors = s.visitors.filter((v) => v.npcId !== d.npcId);
   s.lastSale = { carId: car.id, profit, bonusClaimed: false };
+  s.today.sales++;
+  s.today.profit += profit;
   s.player.rep = Math.min(100, s.player.rep + (profit >= 0 ? 2 : 1));
   const ev: GameEvent[] = [{ kind: profit >= 0 ? 'ok' : 'warn', text: `${title} satıldı. ${profit >= 0 ? 'Kâr' : 'Zarar'}: ${fmtTL(Math.abs(profit))}.` }];
   ev.push(...gainXp(s, Math.max(0, profit) / 1000 + 10));
@@ -208,20 +230,10 @@ export function closeDealSheet(s: SaveFile): GameEvent[] {
   return ev;
 }
 
-function gainXp(s: SaveFile, xp: number): GameEvent[] {
-  s.player.xp += Math.round(xp);
-  const ev: GameEvent[] = [];
-  while (s.player.xp >= needXp(s.player.level)) {
-    s.player.xp -= needXp(s.player.level);
-    s.player.level++;
-    ev.push({ kind: 'ok', text: `Seviye ${s.player.level}!` });
-  }
-  return ev;
-}
 
 export { AD_CAPS, adLeft } from './core';
-/** Satış kârına +%50 (seviye başına en fazla 25.000 TL). Denge testi: tüm reklamlar toplamda kazancın ≤%60'ı. */
-export const x2Bonus = (s: SaveFile): TL => (s.lastSale && s.lastSale.profit > 0 ? Math.min(Math.round(s.lastSale.profit * 0.5 / 1000) * 1000, 25_000 * s.player.level) : 0);
+/** Satış kârına +%30 (seviye başına en fazla 20.000 TL). Denge testi: reklamlar toplam kazancı en fazla %60 artırır. */
+export const x2Bonus = (s: SaveFile): TL => (s.lastSale && s.lastSale.profit > 0 ? Math.min(round1000(s.lastSale.profit * 0.3), 20_000 * s.player.level) : 0);
 export function claimX2Sale(s: SaveFile, today = localDate()): GameEvent[] {
   const bonus = x2Bonus(s);
   if (!s.lastSale || s.lastSale.bonusClaimed || bonus <= 0 || adLeft(s, 'x2Sale', today) <= 0 || !spendAd(s, 'x2Sale', today)) return [];

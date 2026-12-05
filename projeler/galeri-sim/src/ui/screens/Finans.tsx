@@ -4,7 +4,7 @@ import { auditChance, daysToWeekEnd } from '../../engine/tax';
 import { useStore } from '../../store';
 import { Stat } from '../components/bits';
 
-const TYPE = { alis: 'Alış', satis: 'Satış', reklam: 'Reklam ödülü', tamir: 'Tamir', ekspertiz: 'Ekspertiz', vergi: 'Vergi', ceza: 'Vergi cezası' } as const;
+const TYPE = { alis: 'Alış', satis: 'Satış', reklam: 'Reklam ödülü', tamir: 'Tamir', ekspertiz: 'Ekspertiz', vergi: 'Vergi', ceza: 'Vergi cezası', gelistirme: 'Geliştirme', gorev: 'Görev ödülü' } as const;
 
 /** S12 Finans: vergi durumu ve son hareketler. Kredi ve grafik sonra. */
 export function Finans() {
