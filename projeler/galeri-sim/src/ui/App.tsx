@@ -3,8 +3,13 @@ import { AD_CAPS, adLeft, isOpen, needXp } from '../engine/game';
 import { resolveAudit } from '../engine/tax';
 import { useStore, type Tab } from '../store';
 import { AdButton, Icon, Sheet, Stat } from './components/bits';
+import { Coach } from './components/Coach';
+import { Ayarlar } from './screens/Ayarlar';
 import { CarDetail } from './screens/CarDetail';
-import { Finans, Hediye } from './screens/Finans';
+import { Finans } from './screens/Finans';
+import { Gelistir } from './screens/Gelistir';
+import { Hediye, giftsReady } from './screens/Hediye';
+import { Rapor } from './screens/Rapor';
 import { Galeri } from './screens/Galeri';
 import { Garaj } from './screens/Garaj';
 import { Ilanlar } from './screens/Ilanlar';
@@ -15,7 +20,7 @@ const NAV: [Tab, string, Parameters<typeof Icon>[0]['name']][] = [
 ];
 
 export function App() {
-  const game = useStore((s) => s.game), tab = useStore((s) => s.tab), detail = useStore((s) => s.detail);
+  const game = useStore((s) => s.game), tab = useStore((s) => s.tab), detail = useStore((s) => s.detail), sheet = useStore((s) => s.sheet);
   if (!game) return <div class="boot">Galeri açılıyor…</div>;
   const p = game.player;
   const Screen = { galeri: Galeri, ilanlar: Ilanlar, garaj: Garaj, finans: Finans, hediye: Hediye }[tab];
@@ -28,12 +33,16 @@ export function App() {
           Gün {p.day} · {fmtClock(p.minute)}{!isOpen(game) && ' · kapalı'}
           <small class="lv">Sv {p.level} · {p.xp}/{needXp(p.level)} XP</small>
         </span>
+        <button class="gear" aria-label="Ayarlar" onClick={() => useStore.getState().openSheet('ayarlar')}><Icon name="gear" /></button>
       </header>
-      <main class="screen"><Screen /></main>
+      <main class="screen">{game.tutorial !== null && <div class="wrap coach-wrap"><Coach /></div>}<Screen /></main>
       <BottomNav />
       {detail && game.cars[detail] && !game.deal && <CarDetail carId={detail} />}
       {game.deal && <Pazarlik />}
-      {game.audit && !game.deal && <Denetim />}
+      {sheet === 'gelistir' && !game.deal && <Gelistir />}
+      {sheet === 'ayarlar' && !game.deal && <Ayarlar />}
+      {game.report && !game.deal && <Rapor />}
+      {game.audit && !game.deal && !game.report && <Denetim />}
       <AdOverlay />
       <Toasts />
     </div>
@@ -42,7 +51,7 @@ export function App() {
 
 function BottomNav() {
   const tab = useStore((s) => s.tab), setTab = useStore((s) => s.setTab), game = useStore((s) => s.game)!;
-  const dots: Partial<Record<Tab, number>> = { galeri: game.visitors.length, ilanlar: game.listings.length };
+  const dots: Partial<Record<Tab, number>> = { galeri: game.visitors.length, ilanlar: game.listings.length, hediye: giftsReady(game) };
   return (
     <nav class="nav" aria-label="Ana menü">
       {NAV.map(([id, label, icon]) => (

@@ -14,41 +14,41 @@ Takas (eski aracını verip fark öder),sales,should,no,no,
 Kapora ve senetle taksitli satış + ödememe riski,sales,could,no,no,
 Noter devri adımı,sales,could,no,no,tek dokunuş; atmosfer
 Açık artırma,market,should,yes,no,
-Gün döngüsü ve gün sonu raporu,core,must,yes,partial,M1: gün döngüsü var; rapor ekranı M2
+Gün döngüsü ve gün sonu raporu,core,must,yes,yes,M2b: rapor + gün sonu bonusu reklamı
 TL para birimi ve dinamik piyasa fiyatları,economy,must,yes,yes,M1; olaylar M3
-Haber olayları: kur şoku / ÖTV değişimi / kampanya,economy,should,no,no,
+Haber olayları: kur şoku / ÖTV değişimi / kampanya,economy,should,no,yes,M2b: 12 kurgusal haber; segment/yakıt/müşteri etkisi
 Faturalı vs faturasız satış (vergi kaçırma),tax,must,no,yes,kullanıcının istediği kanca; M2a
 Maliye denetimi (risk / ceza / avukat),tax,must,no,yes,M2a: haftalık zar; ceza 2 kat
-Muhasebeci denetim riskini düşürür,tax,should,no,no,
+Muhasebeci denetim riskini düşürür,tax,should,no,yes,M2b: geliştirme olarak; seviye başına −%25 risk artışı
 Kilometre düşürme (şikayet ve itibar riski),risky,should,no,no,
 Banka kredisi ve faiz,finance,should,yes,no,
 Finans ekranı (gelir / gider / vergi),finance,must,yes,partial,M2a: vergi kartı + hareketler; grafik ve kredi yok
 İtibar puanı (müşteri akışını etkiler),progression,must,no,yes,M1
 Seviye / XP ve yetenek ağacı,progression,should,yes,partial,M1: seviye/XP; yetenek ağacı M3
-Galeri genişletme (park yeri / lift / boya kabini / tabela),upgrades,must,yes,no,
+Galeri genişletme (park yeri / lift / boya kabini / tabela),upgrades,must,yes,partial,M2b: park 3→8 / lift 1→3 / tabela; boya kabini M3
 Personel: satış danışmanı / usta / muhasebeci / çaycı,staff,should,yes,no,
 Çay ikramı pazarlık ruh halini yükseltir,negotiation,could,no,no,
 Yeni şehir / şube açma,progression,could,no,no,
 Holding: kafe işletmesi,expansion,could,no,no,oyun sonu
 Holding: havayolu şirketi,expansion,could,no,no,oyun sonu
 Çevrimdışı kazanç (personel çalışır; üst sınır 8 saat),idle,should,yes,no,
-Günlük görevler,engagement,must,no,no,
+Günlük görevler,engagement,must,no,yes,M2b: günde 3 görev; ödül seviyeyle büyür
 Giriş serisi ödülleri,engagement,should,no,no,
-Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,no,
+Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,yes,M2b: 7 adım; oynadıkça geçer; atlanabilir
 Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
-Ödüllü reklam: satış kârına +%50,ads,must,yes,partial,günlük limitli; 2x denge testinde fazla geldi; M1: test reklamı; gerçek ağ M3
+Ödüllü reklam: satış kârına +%30,ads,must,yes,partial,günlük limitli; 2x ve +%50 denge testinde fazla geldi; test reklamı; gerçek ağ M3
 Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,yes,M2a: ücretsiz ekspertiz 3/gün
 Ödüllü reklam: tamir süresini atla,ads,must,yes,yes,M2a: 3/gün
 Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
-Ödüllü reklam: ilanları yenile / yeni müşteri çağır,ads,should,no,no,
+Ödüllü reklam: ilanları yenile / yeni müşteri çağır,ads,should,no,yes,M2b: 2+2/gün
 Ödüllü reklam: denetim cezasını avukatla düşür,ads,should,no,yes,M2a: ceza yarıya; 1/gün
 Ödüllü reklam: günlük çark,ads,should,yes,no,
 Ödüllü reklam: nadir koleksiyon aracı ilanı,ads,should,no,no,
-Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,no,hedef: gönüllü 10+/gün
+Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,yes,M2b: Hediye ekranı + 3/6/10 reklam sandığı; hedef gönüllü 10+/gün
 Zorunlu geçiş reklamı yok,ads,must,no,yes,türün 1 numaralı şikayeti; M1
 Reklam / veri izni (KVKK / GDPR),ads,must,no,no,
 Reklamsız VIP paketi (ödüller reklamsız),iap,should,yes,no,gerçekten reklamsız olmalı – fixes.md #1
-Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,partial,kayıp kayıt şikayetine çözüm; M1: A/B otomatik kayıt; dışa aktarma M2
+Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,yes,M2b: sağlamalı dosya indir/yükle (Ayarlar)
 Çevrimdışı oynanabilirlik (PWA),platform,must,no,partial,M1: service worker üretiliyor; cihazda doğrulanmadı
 Android paketi (Capacitor),platform,should,no,no,
 Ses ve müzik (çeşitli; telifsiz),audio,should,yes,no,

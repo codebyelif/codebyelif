@@ -9,7 +9,7 @@ import { CHESTS, adsToday, buyUpgrade, claimChest, claimDayBonus, claimQuest, ne
 import { choosePaper, resolveAudit, riskAdd, weekEnd } from '../src/engine/tax';
 import { finishRepairs, inRepair, inspect, inspectCost, repairOptions, startRepair } from '../src/engine/workshop';
 import type { SaveFile } from '../src/engine/types';
-import { fnv1a, parseSlot } from '../src/services/save';
+import { exportSave, fnv1a, importSave, parseSlot } from '../src/services/save';
 
 describe('temel kurallar', () => {
   it('aynı tohum aynı oyunu üretir (yeniden yükleme hilesi yok)', () => {
@@ -154,6 +154,20 @@ describe('M2a: ekspertiz, tamir, vergi', () => {
 });
 
 describe('M2b: haber, geliştirme, görev, sandık, gün sonu', () => {
+  it('kayıt dosyası dışa ve içe aktarılır; bozuk ya da yabancı dosya reddedilir', () => {
+    const s = newGame(9, 0); s.player.money = 1_234_000;
+    const text = exportSave(s);
+    expect(importSave(text)?.player.money).toBe(1_234_000);
+    expect(importSave(text.replace('1234000', '9234000'))).toBeNull();
+    expect(importSave('{"app":"baska"}')).toBeNull();
+    expect(importSave('çöp')).toBeNull();
+  });
+  it('eski araçta da boya ve mekanik bakım ücretinden fazla değer katar', () => {
+    const s = newGame(5, 0);
+    const c = s.cars[s.listings[0].carId];
+    c.year = 1998; c.km = 380_000; c.mech = 40; c.parts[2] = 'h';
+    for (const o of repairOptions(s, c).filter((x) => x.kind !== 'degisim')) expect(o.gain).toBeGreaterThan(o.cost);
+  });
   it('haber ilgili segment ve yakıtın değerini değiştirir', () => {
     const s = newGame(12, 0);
     const c = Object.values(s.cars).find((x) => x.fuel === 'Dizel') ?? Object.values(s.cars)[0];

@@ -147,22 +147,22 @@ Kurallar:
 
 | # | yerleşim | ekran | ödül | günlük limit |
 | --- | --- | --- | --- | --- |
-| 1 | Satış kârına +%50 | S11 | kârın yarısı (en fazla 25.000 TL × seviye); ilk taslaktaki 2x, denge testinde kazancın %65'ini tek başına ekledi | 3 |
-| 2 | Ekspertiz ipucu | S06 | gizli kusurları göster | 3 |
+| 1 | Satış kârına +%30 | S11 | kârın %30'u (en fazla 20.000 TL × seviye); 2x ve +%50 denge testinde fazla geldi | 3 |
+| 2 | Ücretsiz ekspertiz | S06 | gizli kusurları göster | 3 |
 | 3 | Tamiri bitir | S09 | anında bitir | 3 |
 | 4 | 2x çevrimdışı kazanç | S20 | ×2 | 1 |
 | 5 | İlanları yenile | S04 | yeni ilan seti | 2 |
-| 6 | Müşteri çağır | S03 | bütçesi yüksek alıcı şimdi gelir | 2 |
+| 6 | Müşteri çağır | S03 | bir alıcı hemen gelir (zengin alıcı, denge testinde fazla geldi) | 2 |
 | 7 | Avukat | S13 | ceza −%50 | 1 |
 | 8 | Şans çarkı | S17 | çevirme hakkı (biriktirilir, en fazla 30) | 2 (+1 ücretsiz) |
 | 9 | Nadir araç ilanı | S17 | koleksiyonluk araç ilana düşer (yine satın alınır) | 1 |
-| 10 | Gün sonu bonusu | S19 | günlük kârın %25'i | 1 |
+| 10 | Gün sonu bonusu | S19 | günün net kârının (kâr − ekspertiz/tamir) %20'si, en fazla 30.000 TL × seviye | 1 |
 | 11 | Pazarlığı kurtar | S07 | masadan kalkan müşteri geri döner, ruh hali +30 | 2 |
 | 12 | Piyasa kulisi | S16 | yarın hangi segmentin yükseleceği | 1 |
 
-Toplam limit 22. **Günlük reklam sandığı:** 3, 6 ve 10 reklamda bronz, gümüş ve altın sandık açılır (para, çark hakkı, kozmetik). Bu sandık, gönüllü 10 reklam hedefinin asıl kaldıracıdır.
+M2b'de 1, 2, 3, 5, 6, 7, 10 çalışıyor (günde 15 hak); 4, 8, 9, 11, 12 M3'te. **Günlük reklam sandığı:** 3, 6 ve 10 reklamda bronz, gümüş ve altın sandık açılır: 5.000 / 10.000 / 20.000 TL (seviye başına +%25), 5 / 10 / 20 XP, altında itibar +1. Bu sandık, gönüllü 10 reklam hedefinin asıl kaldıracıdır.
 
-**Denge hedefi:** Ödüllerin tamamı alınsa bile günlük gelire katkısı en fazla +%60 olsun. Reklamsız oynayan da ilerleyebilmeli. Bunu 30 günlük simülasyon testi ölçer.
+**Denge hedefi:** Her gün bütün reklamları izleyen oyuncu 30 günde reklamsız oyuncudan %25–80 fazla kazansın (bileşik etki dahil). Reklamsız oynayan da ilerleyebilmeli. 30 günlük simülasyon testi ölçer; M2b sonucu: +%67.
 
 **VIP:** Her yerleşimin ödülü reklamsız verilir, limitler aynı kalır. Hiçbir koşulda reklam çıkmaz.
 

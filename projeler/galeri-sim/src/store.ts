@@ -6,20 +6,25 @@ import { createSaver } from './services/save';
 
 export type Tab = 'galeri' | 'ilanlar' | 'garaj' | 'finans' | 'hediye';
 const TABS: Tab[] = ['galeri', 'ilanlar', 'garaj', 'finans', 'hediye'];
+export type SheetId = 'gelistir' | 'ayarlar';
 export interface Toast { id: number; kind: GameEvent['kind']; text: string }
 
 interface Store {
   game: SaveFile | null;
   tab: Tab;
   detail: string | null;
+  sheet: SheetId | null;
   toasts: Toast[];
   ad: { placement: string; left: number } | null;
   /** Motor eylemini kopya durum üzerinde çalıştırır, olayları bildirime çevirir, kaydı planlar */
   act: (fn: (s: SaveFile) => GameEvent[] | void) => void;
   setTab: (t: Tab) => void;
   openDetail: (carId: string | null) => void;
+  openSheet: (id: SheetId | null) => void;
   toast: (e: GameEvent) => void;
   watchAd: (placement: string, claim: (s: SaveFile) => GameEvent[]) => void;
+  /** İçe aktarılan ya da yeni oyunla kaydı değiştir */
+  replaceGame: (game: SaveFile) => void;
 }
 
 const saver = createSaver();
@@ -30,6 +35,7 @@ export const useStore = create<Store>((set, get) => ({
   game: null,
   tab: tabFromHash(),
   detail: null,
+  sheet: null,
   toasts: [],
   ad: null,
   act: (fn) => {
@@ -43,14 +49,20 @@ export const useStore = create<Store>((set, get) => ({
     ev.forEach(get().toast);
   },
   setTab: (tab) => {
-    set({ tab, detail: null });
+    set({ tab, detail: null, sheet: null });
     if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
   },
   openDetail: (detail) => set({ detail }),
+  openSheet: (sheet) => set({ sheet }),
   toast: (e) => {
     const t = { id: ++toastId, ...e };
     set({ toasts: [...get().toasts.slice(-1), t] });
     setTimeout(() => set({ toasts: get().toasts.filter((x) => x.id !== t.id) }), 3200);
+  },
+  replaceGame: (game) => {
+    set({ game, detail: null, sheet: null, tab: 'galeri' });
+    saver.schedule(game);
+    history.replaceState(null, '', '#galeri');
   },
   watchAd: (placement, claim) => {
     if (get().ad || !ads.available()) return;

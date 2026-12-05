@@ -56,11 +56,11 @@ export function PartsMap({ car }: { car: Car }) {
 export const personaLabel = (p: Persona) => PERSONAS[p].label;
 export const carMeta = (c: Car) => `${c.year} · ${fmtNum(c.km)} km · ${c.fuel} · ${c.gear}`;
 
-export function Stat({ label, value, max = 100, tone }: { label: string; value: number; max?: number; tone?: 'warn' | 'bad' }) {
+export function Stat({ label, value, max = 100, tone, text }: { label: string; value: number; max?: number; tone?: 'warn' | 'bad'; text?: string }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <div class={`stat${tone ? ' stat--' + tone : ''}`} role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      <span>{label}</span><div class="stat__track"><div class="stat__fill" style={{ width: pct + '%' }} /></div><span class="num">{value}</span>
+      <span>{label}</span><div class="stat__track"><div class="stat__fill" style={{ width: pct + '%' }} /></div><span class="num">{text ?? value}</span>
     </div>
   );
 }
@@ -93,13 +93,14 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-export function Icon({ name }: { name: 'home' | 'search' | 'wrench' | 'chart' | 'gift' }) {
+export function Icon({ name }: { name: 'home' | 'search' | 'wrench' | 'chart' | 'gift' | 'gear' }) {
   const d = {
     home: 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6',
     search: 'M11 5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M16 16l5 5',
     wrench: 'M15 4a5 5 0 0 0-4.6 6.9L4 17.3 6.7 20l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z',
     chart: 'M5 20v-7M11 20V6M17 20v-10M3 20h18',
-    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 3 6 5.5S10 7 12 7c2 0 6-.5 6-1.5S14 3 12 7'
+    gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C10 3 6 3 6 5.5S10 7 12 7c2 0 6-.5 6-1.5S14 3 12 7',
+    gear: 'M19.0,10.3L21.9,10.7L21.9,13.3L19.0,13.7L18.2,15.7L19.9,18.1L18.1,19.9L15.7,18.2L13.7,19.0L13.3,21.9L10.7,21.9L10.3,19.0L8.3,18.2L5.9,19.9L4.1,18.1L5.8,15.7L5.0,13.7L2.1,13.3L2.1,10.7L5.0,10.3L5.8,8.3L4.1,5.9L5.9,4.1L8.3,5.8L10.3,5.0L10.7,2.1L13.3,2.1L13.7,5.0L15.7,5.8L18.1,4.1L19.9,5.9L18.2,8.3ZM12,9a3,3 0 1 0 0,6a3,3 0 1 0 0-6'
   }[name];
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 }

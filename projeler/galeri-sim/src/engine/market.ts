@@ -4,14 +4,18 @@ import { marketFactor } from './news';
 import type { Car, CarStatus, Npc, PartState, Persona, SaveFile, TL } from './types';
 
 /** architecture.md "Araç değeri" */
-function valueOf(s: SaveFile, c: Car, parts: PartState[], mech: number, tramer: TL): TL {
+/** Yaş ve kilometreyle aşınmış model fiyatı: tamir ücretleri de buna göre */
+export function wornBase(c: Car): TL {
   const m = modelById(c.modelId);
   const age = Math.max(0, GAME_YEAR - c.year);
   const ageF = m.segment === 'CLASSIC' ? Math.max(0.95 ** age, 0.3) : 0.95 ** age;
-  const kmF = clamp(1 - c.km / 600_000, 0.4, 1);
+  return m.base * ageF * clamp(1 - c.km / 600_000, 0.4, 1);
+}
+function valueOf(s: SaveFile, c: Car, parts: PartState[], mech: number, tramer: TL): TL {
+  const m = modelById(c.modelId);
   const pen = parts.reduce((a, p) => a + (p === 'b' ? 0.02 : p === 'd' ? 0.04 : p === 'h' ? 0.08 : 0), 0);
   const cond = Math.max(0.2, 0.5 + (0.5 * mech) / 100 - pen - Math.min((tramer / m.base) * 0.5, 0.25));
-  return round1000(m.base * ageF * kmF * cond * s.market.fx * s.market.demand[m.segment] * marketFactor(s, m.segment, c.fuel));
+  return round1000(wornBase(c) * cond * s.market.fx * s.market.demand[m.segment] * marketFactor(s, m.segment, c.fuel));
 }
 /** Gerçek değer: alıcılar kendi ekspertizini yaptırır, buna göre öder */
 export const carValue = (s: SaveFile, c: Car): TL => valueOf(s, c, c.parts, c.mech, c.tramer);

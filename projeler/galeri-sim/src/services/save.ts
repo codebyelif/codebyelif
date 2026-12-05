@@ -69,3 +69,14 @@ export function createSaver(backendP: Promise<Backend> = pickBackend()) {
   }
   return { load, schedule, flush, writeNow };
 }
+
+/* Dışa ve içe aktarma (S22): dosya sağlama taşır; bozuk ya da başka oyunun dosyası alınmaz */
+export const exportSave = (file: SaveFile): string => { const data = JSON.stringify(file); return JSON.stringify({ app: 'galeri-sim', sum: fnv1a(data), data }); };
+export function importSave(text: string): SaveFile | null {
+  try {
+    const env = JSON.parse(text) as { app?: string; sum?: string; data?: string };
+    if (env.app !== 'galeri-sim' || typeof env.data !== 'string' || fnv1a(env.data) !== env.sum) return null;
+    const file = migrate(JSON.parse(env.data));
+    return file && Number.isFinite(file.player?.money) && file.cars && file.listings ? file : null;
+  } catch { return null; }
+}

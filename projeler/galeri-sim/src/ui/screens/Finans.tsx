@@ -38,12 +38,3 @@ export function Finans() {
   );
 }
 
-/** S17 Hediye: görevler, çark ve reklam sandığı M2'de */
-export function Hediye() {
-  return (
-    <div class="wrap stack">
-      <h1 class="h">Hediye</h1>
-      <div class="card muted">Günlük görevler, şans çarkı ve reklam sandığı bir sonraki sürümde burada olacak.</div>
-    </div>
-  );
-}

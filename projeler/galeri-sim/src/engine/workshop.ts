@@ -1,6 +1,6 @@
-import { PART_NAMES, PERSONAS, carTitle, modelById } from './catalog';
+import { PART_NAMES, PERSONAS, carTitle } from './catalog';
 import { addMoney, clamp, fmtTL, localDate, log, round1000, spendAd } from './core';
-import { carValue, claimedValue, hasSurprise } from './market';
+import { carValue, claimedValue, hasSurprise, wornBase } from './market';
 import type { Car, GameEvent, RepairKind, SaveFile, TL } from './types';
 
 /* Ekspertiz (S06) ve tamir (S09). architecture.md "Tamir" */
@@ -53,9 +53,10 @@ function apply(c: Car, kind: RepairKind, part: number): void {
   else c.mech = Math.max(c.mech, 95);
 }
 
-/** Hasarlı parça: boya (ucuz, boyalı kalır) ya da orijinal parça (pahalı, temiz). Mekanik %95'e çıkar. */
+/** Hasarlı parça: boya (ucuz, boyalı kalır) ya da orijinal parça (pahalı, temiz). Mekanik %95'e çıkar.
+ *  Ücretler aracın yaşına ve kilometresine göre: eski araçta işçilik de ucuz. */
 export function repairOptions(s: SaveFile, c: Car): RepairOption[] {
-  const base = modelById(c.modelId).base, now = carValue(s, c);
+  const base = wornBase(c), now = carValue(s, c);
   const opts: Omit<RepairOption, 'gain'>[] = [];
   c.parts.forEach((p, i) => {
     if (p !== 'h') return;

@@ -1,14 +1,17 @@
 import { carTitle } from '../../engine/catalog';
+import { AD_CAPS, adLeft } from '../../engine/game';
+import { refreshByAd } from '../../engine/progress';
 import { useStore } from '../../store';
-import { CarArt, PartBadges, Plate, carMeta, personaLabel, shortTL } from '../components/bits';
+import { AdButton, CarArt, PartBadges, Plate, carMeta, personaLabel, shortTL } from '../components/bits';
 
 /** S04 İlanlar: günün ilanları */
 export function Ilanlar() {
-  const game = useStore((s) => s.game)!, open = useStore((s) => s.openDetail);
+  const game = useStore((s) => s.game)!, open = useStore((s) => s.openDetail), watchAd = useStore((s) => s.watchAd);
   return (
     <div class="wrap stack">
       <div class="row between"><h1 class="h">Bugünün ilanları</h1><span class="muted">{game.player.day}. gün · {game.listings.length} ilan</span></div>
       {!game.listings.length && <div class="card muted">Bugünkü ilanlar bitti. Günü bitirince yenileri düşer.</div>}
+      <AdButton title="İlanları yenile" reward="Bugünün ilanları yenileriyle değişir" left={adLeft(game, 'ilanYenile')} cap={AD_CAPS.ilanYenile} onClick={() => watchAd('ilanYenile', (s) => refreshByAd(s))} />
       <div class="cards">
         {game.listings.map((l) => {
           const c = game.cars[l.carId], seller = game.npcs[l.sellerId];

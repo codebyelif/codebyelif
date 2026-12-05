@@ -100,7 +100,8 @@ export function endDay(s: SaveFile): GameEvent[] {
   if (s.report) { s.report.news = news.length ? s.news[s.news.length - 1].id : null; s.report.events = ev.map((e) => e.text); }
   s.today = freshDay(s);
   rollQuests(s);
-  return [{ kind: 'ok', text: `${s.player.day}. gün başladı. ${s.listings.length} yeni ilan var.` }, ...news, ...ev];
+  // Haber ve hafta sonu olayları gün raporunda gösterilir; bildirim yalnızca yeni günü söyler
+  return [{ kind: 'ok', text: `${s.player.day}. gün başladı. ${s.listings.length} yeni ilan var.` }];
 }
 
 /* Vitrin */

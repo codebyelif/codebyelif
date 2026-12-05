@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { carTitle } from '../../engine/catalog';
 import { fmtClock, fmtTL } from '../../engine/core';
-import { AD_CAPS, adLeft, claimX2Sale, endDay, isOpen, owned, showroom, startSell, x2Bonus } from '../../engine/game';
+import { AD_CAPS, adLeft, callCustomer, canCallCustomer, claimX2Sale, endDay, isOpen, owned, showroom, startSell, x2Bonus } from '../../engine/game';
+import { activeNews, newsEffect } from '../../engine/news';
 import { useStore } from '../../store';
 import { AdButton, CarArt, personaLabel } from '../components/bits';
 
 /** S03 Galeri: park yeri, müşteriler, son satış, gün sonu */
 export function Galeri() {
-  const game = useStore((s) => s.game)!, act = useStore((s) => s.act), open = useStore((s) => s.openDetail), setTab = useStore((s) => s.setTab), watchAd = useStore((s) => s.watchAd);
+  const game = useStore((s) => s.game)!, act = useStore((s) => s.act), open = useStore((s) => s.openDetail), setTab = useStore((s) => s.setTab), watchAd = useStore((s) => s.watchAd), openSheet = useStore((s) => s.openSheet);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const cars = showroom(game), stock = owned(game).filter((c) => c.status === 'stok');
   const bays = Array.from({ length: game.upgrades.park }, (_, i) => cars[i]);
   const sale = game.lastSale, bonus = x2Bonus(game), left = adLeft(game, 'x2Sale');
-  const openNow = isOpen(game);
+  const openNow = isOpen(game), news = activeNews(game);
 
   return (
     <>
-      <section class="lot" aria-label="Park yeri">
+      <section class={`lot${bays.length > 3 ? ' lot--big' : ''}`} aria-label="Park yeri" style={{ '--cols': bays.length <= 4 ? bays.length : Math.ceil(bays.length / 2) }}>
         <Flags />
         <div class="board">OTO GALERİ<small>ALINIR · SATILIR · TAKAS</small></div>
         <div class="bays">
@@ -50,7 +51,19 @@ export function Galeri() {
                 : 'Bugün başka müşteri beklenmiyor. Fiyatları düşürmek müşteri getirir.'}
             </p>
           )}
+          {canCallCustomer(game) && (
+            <AdButton title="Müşteri çağır" reward="Bir alıcı hemen gelir" left={adLeft(game, 'musteriCagir')} cap={AD_CAPS.musteriCagir} onClick={() => watchAd('musteriCagir', (s) => callCustomer(s))} />
+          )}
         </div>
+
+        {news.map(({ id, until, def }) => (
+          <div key={id} class="card news">
+            <span class="muted small">Günün haberi · {until - game.player.day + 1 > 1 ? `${until - game.player.day + 1} gün daha` : 'bugün son gün'}</span>
+            <b>{def.title}</b>
+            <span class="small">{def.text}</span>
+            <span class="small muted">{newsEffect(def)}</span>
+          </div>
+        ))}
 
         {sale && game.cars[sale.carId] && (
           <div class="card stack">
@@ -67,6 +80,7 @@ export function Galeri() {
         )}
 
         <div class="row">
+          <button class="btn btn--secondary" onClick={() => openSheet('gelistir')}>Galeriyi geliştir</button>
           {confirmEnd || !openNow ? (
             <button class="btn btn--primary" onClick={() => { setConfirmEnd(false); act(endDay); }}>
               {openNow ? 'Evet, günü bitir (müşteriler gider)' : 'Günü bitir'}
