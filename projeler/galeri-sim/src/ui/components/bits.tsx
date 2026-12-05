@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { COLORS, PARTS, carSVG, partDiagram } from '../../../design/car.js';
+import { COLORS, PARTS, carSVG, eraOf, partDiagram } from '../../../design/car.js';
 import { COLOR_NAMES, PERSONAS, carTitle, modelById } from '../../engine/catalog';
 import { fmtNum } from '../../engine/core';
 import { shownParts, shownTramer } from '../../engine/market';
@@ -11,7 +11,8 @@ export const shortTL = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toLoc
 
 export function CarArt({ car, price }: { car: Car; price?: number }) {
   const html = useMemo(
-    () => carSVG({ body: modelById(car.modelId).body, color: COLORS[car.color][1], seed: car.seed, price: price ? shortTL(price) : undefined, label: `${carTitle(car.modelId)}, ${COLOR_NAMES[car.color]}` }),
+    // Vitrin (fiyat tabelalı) asfaltta durur; kartlarda showroom zemini ve yansıma
+    () => carSVG({ body: modelById(car.modelId).body, era: eraOf(car.year), reflect: !price, color: COLORS[car.color][1], seed: car.seed, price: price ? shortTL(price) : undefined, label: `${carTitle(car.modelId)}, ${car.year}, ${COLOR_NAMES[car.color]}` }),
     [car.id, car.color, price]
   );
   return <div class="art" dangerouslySetInnerHTML={{ __html: html }} />;
