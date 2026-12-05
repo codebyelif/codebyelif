@@ -7,12 +7,16 @@ export const lines = {
   sellerOpen: (p: Persona, price: number) => ({
     acemi: `Rahmetli babamdan kaldı, çok bakımlıdır. ${P(price)} istiyorum ama konuşuruz.`,
     pazarlikci: `Bu temizlikte araba bulamazsın. ${P(price)}, son söz değil ama yakın.`,
-    zengin: `Uğraşacak vaktim yok: ${P(price)}. Uyarsa alın.`
+    zengin: `Uğraşacak vaktim yok: ${P(price)}. Uyarsa alın.`,
+    dolandirici: `Kazası yok, boyası yok, garajda yattı. ${P(price)}, sana özel.`
   })[p],
+  /** Ekspertizde kusuru çıkmış dolandırıcı */
+  sellerCaught: (price: number) => `Ekspertizci de abartıyor ama neyse. ${P(price)} olsun, uzatmayalım.`,
   buyerOpen: (p: Persona, price: number, title: string) => ({
     acemi: `${title} çok hoşuma gitti. ${P(price)} versem olur mu?`,
     pazarlikci: `Arabayı da gördüm, kusurlarını da. ${P(price)} veririm.`,
-    zengin: `Beğendim. ${P(price)}, hemen alırım.`
+    zengin: `Beğendim. ${P(price)}, hemen alırım.`,
+    dolandirici: `Güzel araba. ${P(price)} desem?`
   })[p],
   counter: (side: 'buy' | 'sell', price: number, round: number) =>
     side === 'buy'

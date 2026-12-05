@@ -1,4 +1,4 @@
-import type { SaveFile, TL } from './types';
+import type { SaveFile, TL, Tx } from './types';
 
 /** mulberry32: durum kayıtta tutulur, yeniden yükleme zarı değiştirmez */
 export function rand(s: { rng: number }): number {
@@ -43,3 +43,22 @@ export const GAME_YEAR = 2026;
 export const fmtTL = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n)) + ' TL';
 export const fmtNum = (n: number) => new Intl.NumberFormat('tr-TR').format(Math.round(n));
 export const fmtClock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;
+
+export function log(s: SaveFile, tx: Tx): void {
+  s.ledger.push(tx);
+  if (s.ledger.length > 200) s.ledger.splice(0, s.ledger.length - 200);
+}
+
+/* Ödüllü reklam hakları: yalnızca güçlendirir, hiçbir eylemi kilitlemez */
+export const AD_CAPS: Record<string, number> = { x2Sale: 3, ekspertiz: 3, tamirBitir: 3, avukat: 1 };
+export function adLeft(s: SaveFile, placement: string, today = localDate()): number {
+  if (s.ads.date !== today) return AD_CAPS[placement] ?? 0;
+  return Math.max(0, (AD_CAPS[placement] ?? 0) - (s.ads.counts[placement] ?? 0));
+}
+/** Hakkı düşer; hak yoksa false */
+export function spendAd(s: SaveFile, placement: string, today = localDate()): boolean {
+  if (adLeft(s, placement, today) <= 0) return false;
+  if (s.ads.date !== today) s.ads = { date: today, counts: {} };
+  s.ads.counts[placement] = (s.ads.counts[placement] ?? 0) + 1;
+  return true;
+}

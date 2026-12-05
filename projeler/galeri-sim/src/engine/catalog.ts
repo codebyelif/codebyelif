@@ -27,8 +27,14 @@ export const PERSONAS: Record<Persona, {
 }> = {
   acemi:      { label: 'acemi',      sellAnchor: [0.85, 1.0],  sellLimit: 0.8,  buyOpen: 0.88, buyMax: 1.04, patience: 5, mood: 70, weight: 35 },
   pazarlikci: { label: 'pazarlıkçı', sellAnchor: [1.1, 1.25],  sellLimit: 0.92, buyOpen: 0.8,  buyMax: 0.97, patience: 6, mood: 55, weight: 45 },
-  zengin:     { label: 'zengin',     sellAnchor: [1.0, 1.1],   sellLimit: 0.97, buyOpen: 0.95, buyMax: 1.12, patience: 3, mood: 60, weight: 20 }
+  zengin:     { label: 'zengin',     sellAnchor: [1.0, 1.1],   sellLimit: 0.97, buyOpen: 0.95, buyMax: 1.12, patience: 3, mood: 60, weight: 20 },
+  /** Yalnızca satıcı: kusur gizler, fiyatı beyana göre ister */
+  dolandirici: { label: 'tatlı dilli', sellAnchor: [1.05, 1.15], sellLimit: 0.95, buyOpen: 0.85, buyMax: 1.0, patience: 4, mood: 65, weight: 15 }
 };
+export const SELLER_PERSONAS: Persona[] = ['acemi', 'pazarlikci', 'zengin', 'dolandirici'];
+export const BUYER_PERSONAS: Persona[] = ['acemi', 'pazarlikci', 'zengin'];
+/** Ekspertiz parça adları, design/car.js PARTS sırasıyla aynı */
+export const PART_NAMES = ['Ön tampon', 'Kaput', 'Tavan', 'Bagaj', 'Arka tampon', 'Sol ön çamurluk', 'Sol ön kapı', 'Sol arka kapı', 'Sol arka çamurluk', 'Sağ ön çamurluk', 'Sağ ön kapı', 'Sağ arka kapı', 'Sağ arka çamurluk'];
 
 export const NAMES = ['Kemal Usta', 'Ayşe Hanım', 'Mehmet Bey', 'Zeynep', 'Hasan Abi', 'Elif', 'Murat', 'Gülsüm Teyze', 'Burak', 'Selin', 'Oğuz', 'Fatma Hanım', 'Cem', 'Derya', 'Tarık Bey', 'Nihan'];
 export const COLOR_NAMES = ['Beyaz', 'Gümüş', 'Siyah', 'Kırmızı', 'Lacivert', 'Füme', 'Bej', 'Yeşil', 'Sarı', 'Turuncu'];

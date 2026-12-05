@@ -42,7 +42,7 @@ button.card{font:inherit;color:inherit;text-align:left;width:100%}
 .specs dd{margin:0;font:var(--t-base);font-weight:700}
 .field{display:grid;gap:var(--s-1);font:var(--t-sm)}
 .field input{min-height:var(--tap);padding:0 12px;font:16px/1 var(--font-sans);border:1px solid var(--c-border-input);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-text)}
-.sheet{max-height:min(92vh,860px);overflow-y:auto;width:min(100%,560px)}
+.sheet{max-height:min(92vh,860px);overflow-y:auto;width:min(100%,560px);grid-auto-rows:max-content;align-content:start}
 .deal-art{max-width:260px;margin:0 auto;width:100%}
 .talk{display:grid;gap:var(--s-2);max-height:240px;overflow-y:auto}
 .offer__value{font:var(--t-lg)}
@@ -66,3 +66,18 @@ button.card{font:inherit;color:inherit;text-align:left;width:100%}
   .bays{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
   .bay:nth-child(2n){border-right:0}
 }
+
+/* M2a: ekspertiz şeması, tamir listesi */
+.parts{display:grid;grid-template-columns:minmax(96px,132px) 1fr;gap:var(--s-3);align-items:start}
+.parts__map svg{display:block;width:100%;height:auto}
+.parts .legend{flex-direction:column}
+.lg-o{background:var(--c-surface-2)}
+.lg-b{background:var(--c-info);color:var(--c-on-info)}
+.lg-d{background:var(--c-danger);color:var(--c-on-danger)}
+.lg-h{background:var(--c-accent);color:var(--c-on-accent)}
+.lg-q{background:var(--c-surface);border:1px dashed var(--c-border-input)}
+.jobs{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.jobs li{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:space-between;border-bottom:1px solid var(--c-border);padding-bottom:var(--s-2)}
+.jobs li > span{display:grid}
+.found{margin:0;padding-left:var(--s-4);font:var(--t-sm)}
+.badge--ok{background:var(--c-success);color:var(--c-on-success)}

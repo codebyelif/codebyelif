@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { COLORS, carSVG } from '../../../design/car.js';
+import { COLORS, PARTS, carSVG, partDiagram } from '../../../design/car.js';
 import { COLOR_NAMES, PERSONAS, carTitle, modelById } from '../../engine/catalog';
 import { fmtNum } from '../../engine/core';
+import { shownParts, shownTramer } from '../../engine/market';
 import type { Car, Persona } from '../../engine/types';
 
 /** SATILIK kartı için kısa fiyat: 485.000 · 1,2 M */
@@ -20,16 +21,33 @@ export function Plate({ text }: { text: string }) {
   return <span class="plate"><b>TR</b><span>{text}</span></span>;
 }
 
-/** Satıcının beyan ettiği parça durumu ve tramer */
+/** Oyuncunun bildiği parça durumu: ekspertiz yoksa satıcının beyanı */
 export function PartBadges({ car }: { car: Car }) {
-  const b = car.parts.filter((p) => p === 'b').length, d = car.parts.filter((p) => p === 'd').length, h = car.parts.filter((p) => p === 'h').length;
+  const parts = shownParts(car), tramer = shownTramer(car);
+  const b = parts.filter((p) => p === 'b').length, d = parts.filter((p) => p === 'd').length, h = parts.filter((p) => p === 'h').length;
   return (
     <div class="car-card__row">
       {!b && !d && !h && <span class="badge">Hatasız</span>}
       {b > 0 && <span class="badge badge--b">{b} boyalı</span>}
       {d > 0 && <span class="badge badge--d">{d} değişen</span>}
       {h > 0 && <span class="badge badge--rare">{h} hasarlı</span>}
-      <span class="badge">{car.tramer ? `Tramer ${fmtNum(car.tramer)} TL` : 'Tramer yok'}</span>
+      <span class="badge">{tramer ? `Tramer ${fmtNum(tramer)} TL` : 'Tramer yok'}</span>
+      {car.status === 'ilan' && <span class={`badge${car.inspected ? ' badge--ok' : ''}`}>{car.inspected ? 'Ekspertizli' : 'Satıcı beyanı'}</span>}
+    </div>
+  );
+}
+
+/** Ekspertiz şeması: incelenmemiş parçalar "?" */
+export function PartsMap({ car }: { car: Car }) {
+  const key = car.inspected ? car.parts.join('') : '?';
+  const html = useMemo(() => partDiagram(Object.fromEntries(PARTS.map(([k], i) => [k, car.inspected ? car.parts[i] : '?']))), [key]);
+  return (
+    <div class="parts">
+      <div class="parts__map" dangerouslySetInnerHTML={{ __html: html }} />
+      <div class="legend">
+        <span><i class="lg-o" />Orijinal</span><span><i class="lg-b">B</i>Boyalı</span><span><i class="lg-d">D</i>Değişen</span>
+        <span><i class="lg-h">H</i>Hasarlı</span>{!car.inspected && <span><i class="lg-q">?</i>Bilinmiyor</span>}
+      </div>
     </div>
   );
 }

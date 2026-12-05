@@ -1,7 +1,8 @@
-import { fmtClock, fmtTL } from '../engine/core';
-import { isOpen, needXp } from '../engine/game';
+import { fmtClock, fmtTL, round1000 } from '../engine/core';
+import { AD_CAPS, adLeft, isOpen, needXp } from '../engine/game';
+import { resolveAudit } from '../engine/tax';
 import { useStore, type Tab } from '../store';
-import { Icon, Stat } from './components/bits';
+import { AdButton, Icon, Sheet, Stat } from './components/bits';
 import { CarDetail } from './screens/CarDetail';
 import { Finans, Hediye } from './screens/Finans';
 import { Galeri } from './screens/Galeri';
@@ -32,6 +33,7 @@ export function App() {
       <BottomNav />
       {detail && game.cars[detail] && !game.deal && <CarDetail carId={detail} />}
       {game.deal && <Pazarlik />}
+      {game.audit && !game.deal && <Denetim />}
       <AdOverlay />
       <Toasts />
     </div>
@@ -59,6 +61,21 @@ function Toasts() {
     <div class="toasts" role="status" aria-live="polite">
       {toasts.map((t) => <div key={t.id} class={`toast${t.kind === 'ok' ? '' : ' toast--' + t.kind}`}>{t.text}</div>)}
     </div>
+  );
+}
+
+/** S13 Maliye denetimi: kapatılamaz, ceza ödenir ya da avukat (reklam) yarıya indirir */
+function Denetim() {
+  const game = useStore((s) => s.game)!, act = useStore((s) => s.act), watchAd = useStore((s) => s.watchAd);
+  const a = game.audit!, half = round1000(a.fine / 2);
+  return (
+    <Sheet title="Maliye denetimi" onClose={() => { /* karar vermeden kapanmaz */ }}>
+      <h2 class="modal__title">Maliye denetimi</h2>
+      <p style={{ margin: 0 }}>Müfettiş faturasız satışlardan <b class="num">{fmtTL(a.evaded)}</b> vergi kaçtığını buldu. Ceza kaçan verginin 2 katı: <b class="num">{fmtTL(a.fine)}</b>. İtibarın 10 puan düştü.</p>
+      <AdButton title="Avukat tut" reward={`Ceza yarıya iner: ${fmtTL(half)}`} left={adLeft(game, 'avukat')} cap={AD_CAPS.avukat} onClick={() => watchAd('avukat', (s) => resolveAudit(s, true))} />
+      <button class="btn btn--primary" onClick={() => act((s) => resolveAudit(s))}>Cezayı öde · {fmtTL(a.fine)}</button>
+      {a.fine > game.player.money && <p class="muted small" style={{ margin: 0 }}>Kasa eksiye düşecek. Araç satarak kapatırsın; o zamana kadar alım yapamazsın.</p>}
+    </Sheet>
   );
 }
 

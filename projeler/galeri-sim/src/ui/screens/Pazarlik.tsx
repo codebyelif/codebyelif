@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { carTitle } from '../../engine/catalog';
 import { fmtTL, round1000 } from '../../engine/core';
 import { AD_CAPS, acceptCounter, adLeft, claimX2Sale, closeDealSheet, counterOffer, listCar, offer, showroom, x2Bonus } from '../../engine/game';
+import { auditChance, choosePaper, riskAdd, saleTax } from '../../engine/tax';
 import { useStore } from '../../store';
 import { AdButton, CarArt, Sheet, personaLabel } from '../components/bits';
 
@@ -76,6 +77,19 @@ export function Pazarlik() {
       {d.result === 'deal' && d.side === 'sell' && sale && (
         <div class="stack">
           <p class="row between" style={{ margin: 0 }}><span>Satış {fmtTL(d.price ?? 0)}</span><span class={`delta num ${sale.profit >= 0 ? 'delta--up' : 'delta--down'}`}>{sale.profit >= 0 ? 'Kâr +' : 'Zarar −'}{fmtTL(Math.abs(sale.profit))}</span></p>
+          {!d.paper ? (
+            <div class="card stack">
+              <b>Satış evrakı</b>
+              <div class="row">
+                <button class="btn btn--primary" onClick={() => act((s) => choosePaper(s, 'fatura'))}>Faturalı · vergi {fmtTL(saleTax(sale.profit))}</button>
+                <button class="btn btn--secondary" onClick={() => act((s) => choosePaper(s, 'faturasiz'))}>Faturasız · vergi yok</button>
+              </div>
+              <span class="muted small">
+                Faturasız satış denetim riskini %{Math.round(auditChance(game) * 100)} → %{Math.round(Math.min(game.tax.risk + riskAdd(d.price ?? 0), 0.6) * 100)} yapar.
+                Hafta sonu denetimde yakalanırsan kaçan verginin 2 katı ceza ve itibar −10. Seçmezsen faturalı kesilir.
+              </span>
+            </div>
+          ) : <p class="muted" style={{ margin: 0 }}>{d.paper === 'fatura' ? `Fatura kesildi: ${fmtTL(saleTax(sale.profit))} vergi hafta sonunda ödenecek.` : 'Faturasız satıldı. Vergi yok, denetim riski arttı.'}</p>}
           {bonus > 0 && !sale.bonusClaimed && <AdButton title="Satış kârına +%50" reward={`+${fmtTL(bonus)}`} left={adLeft(game, 'x2Sale')} cap={AD_CAPS.x2Sale} onClick={() => watchAd('x2Sale', (s) => claimX2Sale(s))} />}
           {sale.bonusClaimed && <p class="muted" style={{ margin: 0 }}>Bonus kasada.</p>}
         </div>

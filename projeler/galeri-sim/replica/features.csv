@@ -1,13 +1,13 @@
 feature,area,priority,original,clone,notes
 İlan pazarından araba satın alma,market,must,yes,yes,M1
 Araç bilgileri: yıl km renk yakıt vites,market,must,yes,yes,M1
-Ekspertiz: boyalı/değişen/hasarlı parça haritası,inspection,must,yes,no,referanslarda ekspertiz raporu var
+Ekspertiz: boyalı/değişen/hasarlı parça haritası,inspection,must,yes,yes,M2a: 13 parçalı şema; ücret beyan değerinin %0,3'ü
 Tramer kaydı ve gizli arıza riski,inspection,must,no,no,TR günlük hayat
 Pazarlık ekranı (teklif + ruh hali),negotiation,must,yes,yes,M1; alış ve satış
-NPC kişilikleri (pazarlıkçı / acemi / dolandırıcı / zengin),negotiation,should,no,partial,tekrarı kırar; M1: 3 kişilik; dolandırıcı ekspertizle M2
-Satıcı yalan söyleyebilir (ekspertizle yakalanır),negotiation,should,yes,no,
-Tamir / boya / temizlik,garage,must,yes,no,
-Tamir süreleri,garage,should,yes,no,
+NPC kişilikleri (pazarlıkçı / acemi / dolandırıcı / zengin),negotiation,should,no,yes,M2a: dolandırıcı yalnızca satıcı
+Satıcı yalan söyleyebilir (ekspertizle yakalanır),negotiation,should,yes,yes,M2a: ekspertizsiz alımda kusur garajda çıkar
+Tamir / boya / temizlik,garage,must,yes,partial,M2a: boya / orijinal parça / mekanik; temizlik yok
+Tamir süreleri,garage,should,yes,yes,M2a: 60–120 sn gerçek zaman; lift kadar paralel
 Stok ve satış fiyatı belirleme,inventory,must,yes,yes,M1
 Galeriye gelen müşteriye satış,sales,must,yes,yes,M1
 Takas (eski aracını verip fark öder),sales,should,no,no,
@@ -17,12 +17,12 @@ Açık artırma,market,should,yes,no,
 Gün döngüsü ve gün sonu raporu,core,must,yes,partial,M1: gün döngüsü var; rapor ekranı M2
 TL para birimi ve dinamik piyasa fiyatları,economy,must,yes,yes,M1; olaylar M3
 Haber olayları: kur şoku / ÖTV değişimi / kampanya,economy,should,no,no,
-Faturalı vs faturasız satış (vergi kaçırma),tax,must,no,no,kullanıcının istediği kanca
-Maliye denetimi (risk / ceza / avukat),tax,must,no,no,
+Faturalı vs faturasız satış (vergi kaçırma),tax,must,no,yes,kullanıcının istediği kanca; M2a
+Maliye denetimi (risk / ceza / avukat),tax,must,no,yes,M2a: haftalık zar; ceza 2 kat
 Muhasebeci denetim riskini düşürür,tax,should,no,no,
 Kilometre düşürme (şikayet ve itibar riski),risky,should,no,no,
 Banka kredisi ve faiz,finance,should,yes,no,
-Finans ekranı (gelir / gider / vergi),finance,must,yes,partial,M1: hareket listesi; vergi M2
+Finans ekranı (gelir / gider / vergi),finance,must,yes,partial,M2a: vergi kartı + hareketler; grafik ve kredi yok
 İtibar puanı (müşteri akışını etkiler),progression,must,no,yes,M1
 Seviye / XP ve yetenek ağacı,progression,should,yes,partial,M1: seviye/XP; yetenek ağacı M3
 Galeri genişletme (park yeri / lift / boya kabini / tabela),upgrades,must,yes,no,
@@ -37,11 +37,11 @@ Giriş serisi ödülleri,engagement,should,no,no,
 Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,no,
 Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
 Ödüllü reklam: satış kârına +%50,ads,must,yes,partial,günlük limitli; 2x denge testinde fazla geldi; M1: test reklamı; gerçek ağ M3
-Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,no,
-Ödüllü reklam: tamir süresini atla,ads,must,yes,no,
+Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,yes,M2a: ücretsiz ekspertiz 3/gün
+Ödüllü reklam: tamir süresini atla,ads,must,yes,yes,M2a: 3/gün
 Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
 Ödüllü reklam: ilanları yenile / yeni müşteri çağır,ads,should,no,no,
-Ödüllü reklam: denetim cezasını avukatla düşür,ads,should,no,no,
+Ödüllü reklam: denetim cezasını avukatla düşür,ads,should,no,yes,M2a: ceza yarıya; 1/gün
 Ödüllü reklam: günlük çark,ads,should,yes,no,
 Ödüllü reklam: nadir koleksiyon aracı ilanı,ads,should,no,no,
 Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,no,hedef: gönüllü 10+/gün

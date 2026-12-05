@@ -2,10 +2,11 @@ import { carTitle } from '../../engine/catalog';
 import { fmtTL } from '../../engine/core';
 import { owned, showroom } from '../../engine/game';
 import { carValue } from '../../engine/market';
+import { inRepair } from '../../engine/workshop';
 import { useStore } from '../../store';
 import { CarArt, PartBadges, Plate, carMeta, shortTL } from '../components/bits';
 
-/** S10 Stok (Garaj sekmesi): sahip olunan araçlar. Tamir M2'de buraya eklenecek. */
+/** S10 Stok (Garaj sekmesi): sahip olunan araçlar; tamir araç detayında */
 export function Garaj() {
   const game = useStore((s) => s.game)!, open = useStore((s) => s.openDetail), setTab = useStore((s) => s.setTab);
   const cars = owned(game);
@@ -27,7 +28,7 @@ export function Garaj() {
             <div class="car-card__meta num">{carMeta(c)}</div>
             <PartBadges car={c} />
             <div class="car-card__row between">
-              {c.status === 'vitrin' ? <span class="tag"><small>SATILIK</small><strong class="num">{shortTL(c.ask)}</strong></span> : <span class="badge">Stokta</span>}
+              {c.status === 'vitrin' ? <span class="tag"><small>SATILIK</small><strong class="num">{shortTL(c.ask)}</strong></span> : <span class="badge">{inRepair(game, c.id) ? 'Tamirde' : 'Stokta'}</span>}
               <span class="muted num">Alış {fmtTL(c.boughtFor)}</span>
             </div>
           </button>

@@ -111,15 +111,15 @@ Sıradaki müşterinin ne zaman geleceği ekranda gösterilir. Müşteri hiçbir
 
 **Saat:** 1 oyun saati 30 sn sürer (09:00–19:00 arası 5 dk). 19:00'da galeri kapanır ama oyuncu garajda ve evrakta çalışmaya devam eder. Gün ancak oyuncu "Günü bitir"e basınca biter. Böylece "çok çabuk akşam oluyor" şikayeti çözülür. Zaman, sayaç tikleriyle değil zaman damgasıyla hesaplanır; arka plandaki sekmede kayma olmaz.
 
-**Tamir:** Fiyatlar boya için tabanın %2–4'ü, değişen parça için %5–8'i, mekanik için `(100 − mech)·taban·0.002`. Süre 30 sn ile 3 dk arası (lift sayısı kadar paralel). Reklam süreyi yalnızca kısaltır; reklamsız da adil.
+**Ekspertiz:** beyan değerinin %0,3'ü (1.500–8.000 TL). **Tamir:** hasarlı parça boya (→ boyalı, tabanın %2'si) ya da orijinal parça (→ orijinal, %6), mekanik `(95 − mech)·taban·0.002` ile %95'e. Süre 30 sn ile 3 dk arası (lift sayısı kadar paralel). Reklam süreyi yalnızca kısaltır; reklamsız da adil.
 
 **Vergi**
 ```
 faturalı satış : kâr vergisi = max(0, satış − alış − masraf) · %20; hafta sonunda ödenir
 faturasız satış: vergi yok; risk += 0.04 + fiyat/25.000.000 ; muhasebeci bu artışı %25/%50/%75 azaltır
-haftalık denetim: olasılık = risk (en fazla 0.6). Yakalanırsa:
+haftalık denetim: olasılık = risk (en fazla 0.6); yalnızca o haftanın faturasız kayıtlarına bakar. Yakalanırsa:
                   ceza = kaçan vergi × 2, itibar −10, risk sıfırlanır
-temiz hafta     : risk × 0.9
+temiz hafta     : risk × 0.5, kayıt sıfırlanır
 ```
 Hedef: Ara sıra faturasız satmak kârlı, sürekli yapmak zararlı olsun. Bunu denge testi doğrular.
 

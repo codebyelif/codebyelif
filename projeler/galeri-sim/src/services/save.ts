@@ -1,4 +1,5 @@
 import { createStore, get, set } from 'idb-keyval';
+import { migrate } from '../engine/migrate';
 import type { SaveFile } from '../engine/types';
 
 /* İki yuvalı kayıt: her yazım sıradaki yuvaya gider ve sağlama taşır.
@@ -34,8 +35,8 @@ export function parseSlot(raw: string | undefined): (Slot & { file: SaveFile }) 
   try {
     const slot = JSON.parse(raw) as Slot;
     if (fnv1a(slot.data) !== slot.sum) return null;
-    const file = JSON.parse(slot.data) as SaveFile;
-    return file && file.v === 1 ? { ...slot, file } : null;
+    const file = migrate(JSON.parse(slot.data));
+    return file ? { ...slot, file } : null;
   } catch { return null; }
 }
 
