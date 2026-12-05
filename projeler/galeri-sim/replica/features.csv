@@ -1,0 +1,62 @@
+feature,area,priority,original,clone,notes
+İlan pazarından araba satın alma,market,must,yes,no,
+Araç bilgileri: yıl km renk yakıt vites,market,must,yes,no,
+Ekspertiz: boyalı/değişen/hasarlı parça haritası,inspection,must,yes,no,referanslarda ekspertiz raporu var
+Tramer kaydı ve gizli arıza riski,inspection,must,no,no,TR günlük hayat
+Pazarlık ekranı (teklif + ruh hali),negotiation,must,yes,no,
+NPC kişilikleri (pazarlıkçı / acemi / dolandırıcı / zengin),negotiation,should,no,no,tekrarı kırar
+Satıcı yalan söyleyebilir (ekspertizle yakalanır),negotiation,should,yes,no,
+Tamir / boya / temizlik,garage,must,yes,no,
+Tamir süreleri,garage,should,yes,no,
+Stok ve satış fiyatı belirleme,inventory,must,yes,no,
+Galeriye gelen müşteriye satış,sales,must,yes,no,
+Takas (eski aracını verip fark öder),sales,should,no,no,
+Kapora ve senetle taksitli satış + ödememe riski,sales,could,no,no,
+Noter devri adımı,sales,could,no,no,tek dokunuş; atmosfer
+Açık artırma,market,should,yes,no,
+Gün döngüsü ve gün sonu raporu,core,must,yes,no,
+TL para birimi ve dinamik piyasa fiyatları,economy,must,yes,no,
+Haber olayları: kur şoku / ÖTV değişimi / kampanya,economy,should,no,no,
+Faturalı vs faturasız satış (vergi kaçırma),tax,must,no,no,kullanıcının istediği kanca
+Maliye denetimi (risk / ceza / avukat),tax,must,no,no,
+Muhasebeci denetim riskini düşürür,tax,should,no,no,
+Kilometre düşürme (şikayet ve itibar riski),risky,should,no,no,
+Banka kredisi ve faiz,finance,should,yes,no,
+Finans ekranı (gelir / gider / vergi),finance,must,yes,no,
+İtibar puanı (müşteri akışını etkiler),progression,must,no,no,
+Seviye / XP ve yetenek ağacı,progression,should,yes,no,
+Galeri genişletme (park yeri / lift / boya kabini / tabela),upgrades,must,yes,no,
+Personel: satış danışmanı / usta / muhasebeci / çaycı,staff,should,yes,no,
+Çay ikramı pazarlık ruh halini yükseltir,negotiation,could,no,no,
+Yeni şehir / şube açma,progression,could,no,no,
+Holding: kafe işletmesi,expansion,could,no,no,oyun sonu
+Holding: havayolu şirketi,expansion,could,no,no,oyun sonu
+Çevrimdışı kazanç (personel çalışır; üst sınır 8 saat),idle,should,yes,no,
+Günlük görevler,engagement,must,no,no,
+Giriş serisi ödülleri,engagement,should,no,no,
+Hikayeli eğitim (dayının galerisini devralma),onboarding,must,no,no,
+Rastgele olaylar (ünlü müşteri / hurda hazinesi / çalıntı araç),events,should,no,no,
+Ödüllü reklam: satış kârını 2x,ads,must,yes,no,günlük limitli
+Ödüllü reklam: ekspertizin gizli bilgisini aç,ads,must,no,no,
+Ödüllü reklam: tamir süresini atla,ads,must,yes,no,
+Ödüllü reklam: çevrimdışı kazancı 2x,ads,must,yes,no,
+Ödüllü reklam: ilanları yenile / yeni müşteri çağır,ads,should,no,no,
+Ödüllü reklam: denetim cezasını avukatla düşür,ads,should,no,no,
+Ödüllü reklam: günlük çark,ads,should,yes,no,
+Ödüllü reklam: nadir koleksiyon aracı ilanı,ads,should,no,no,
+Reklam merkezi: kalan haklar ve ödüller tek ekranda,ads,must,no,no,hedef: gönüllü 10+/gün
+Zorunlu geçiş reklamı yok,ads,must,no,no,türün 1 numaralı şikayeti
+Reklam / veri izni (KVKK / GDPR),ads,must,no,no,
+Reklamsız VIP paketi (ödüller reklamsız),iap,could,yes,no,
+Otomatik kayıt + kayıt dışa/içe aktarma,save,must,no,no,kayıp kayıt şikayetine çözüm
+Çevrimdışı oynanabilirlik (PWA),platform,must,no,no,
+Android paketi (Capacitor),platform,should,no,no,
+Ses ve müzik (çeşitli; telifsiz),audio,should,yes,no,
+Türkçe + İngilizce,i18n,should,no,no,
+Saat hilesine karşı koruma,save,could,no,no,
+Bulut kaydı ve skor tablosu,backend,could,no,no,
+Gerçek araba markaları ve logoları,content,could,yes,skip,marka hakkı; uydurma markalar kullanılacak
+3D açık dünya sürüş ve yarış,content,could,yes,skip,kapsam dışı; 2D çizim
+Gerçek ilan sitesi markası,content,could,no,skip,oyun içi uydurma ilan uygulaması
+Çok oyunculu ticaret,multiplayer,could,no,skip,kapsam dışı
+Lisanslı müzik,audio,could,yes,skip,lisans
