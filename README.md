@@ -14,6 +14,9 @@ Türkiye’den Almanya’ya öğrenim ya da iş için taşınanlara, resmî işl
 
 🔗 [Canlı prototip](https://share.gemini.google/FAJgxzcCEMkf) · 📐 [Tasarım dokümanı](projeler/ankommen/tasarim.md)
 
+### [Task 3: İlk Makine Öğrenmesi Modelim](projeler/task3-ilk-ml-modeli/)
+TEKNOFEST Sağlıkta Yapay Zekâ hazırlığı için Breast Cancer Wisconsin veri setinde Random Forest ile iyi huylu / kötü huylu sınıflandırması. Accuracy 0.974, F1 0.963.
+
 <!--
 **codebyelif/codebyelif** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
