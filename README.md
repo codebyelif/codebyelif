@@ -14,7 +14,7 @@ Türkiye’den Almanya’ya öğrenim ya da iş için taşınanlara, resmî işl
 
 🔗 [Canlı prototip](https://share.gemini.google/FAJgxzcCEMkf) · 📐 [Tasarım dokümanı](projeler/ankommen/tasarim.md)
 
-### [Task 3: İlk Makine Öğrenmesi Modelim](projeler/task3-ilk-ml-modeli/)
+### [Makine Öğrenmesi Model Geliştirme](projeler/ml-model-gelistirme/)
 TEKNOFEST Sağlıkta Yapay Zekâ hazırlığı için Breast Cancer Wisconsin veri setinde Random Forest ile iyi huylu / kötü huylu sınıflandırması. Accuracy 0.974, F1 0.963.
 
 <!--
